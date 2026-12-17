@@ -260,8 +260,8 @@ function useHint(exId) {
   const ex = state.content.exercises.find(x => x.id === exId);
   const id = ex.answerId || ex.wordId;
   const word = id ? state.content.words.find(x => x.id === id) : null;
-  const ru = word ? word.ru : (ex.answer || '');
-  toast(ui('Подсказка: ' + ru, 'Pista: ' + ru));
+  const pair = word ? `${word.es} — ${word.ru}` : (ex.answer || '');
+  toast(ui('Подсказка: ' + pair, 'Pista: ' + pair));
   renderQuestion();
 }
 

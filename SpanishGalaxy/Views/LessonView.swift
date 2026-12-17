@@ -303,7 +303,7 @@ struct LessonView: View {
     private func hintText(_ exercise: Exercise) -> String {
         let id = exercise.answerId ?? exercise.wordId
         if let id, let word = content.wordsById[id] {
-            return word.ru
+            return "\(word.es) — \(word.ru)"
         }
         return exercise.answer ?? "—"
     }
