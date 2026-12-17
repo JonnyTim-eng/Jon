@@ -74,3 +74,6 @@ py -3 tools/generate_content.py
 
 Каркас приложения и контент готовы. Дальше — прогон сборки в GitHub Actions
 и исправление ошибок компиляции по логам, затем подключение StoreKit-продуктов.
+
+Build: https://github.com/JonnyTim-eng/Jon/actions
+
