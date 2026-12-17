@@ -16,7 +16,7 @@ final class ContentTests: XCTestCase {
         XCTAssertEqual(decoded.lessons.count, 50)
         XCTAssertEqual(decoded.categories.count, 20)
         XCTAssertGreaterThan(decoded.words.count, 250)
-        XCTAssertGreaterThan(decoded.exercises.count, 500)
+        XCTAssertGreaterThan(decoded.exercises.count, 1000)
     }
 
     func testEveryExerciseReferencesExistingWord() throws {

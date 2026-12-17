@@ -403,7 +403,7 @@ def build():
         for es, ru in entries:
             wid = f"w_{cat_id}_{len(ids) + 1:02d}"
             words.append({"id": wid, "es": es, "ru": ru, "categoryId": cat_id})
-            word_id[wid] = {"es": es, "ru": ru}
+            word_id[wid] = {"es": es, "ru": ru, "categoryId": cat_id}
             ids.append(wid)
         categories.append({
             "id": cat_id, "titleRu": title_ru, "titleEs": title_es,
@@ -487,6 +487,52 @@ def build():
                             "wordId": target,
                             "tokens": shuffled, "answer": tw["es"],
                         }
+                    exercises.append(ex)
+                    ex_ids.append(ex_id)
+
+            # 2. Составление предложений: по два шаблона на каждое слово урока
+            templates_noun = [
+                ("Quiero", "я хочу"),
+                ("Tengo", "у меня есть"),
+                ("Me gusta", "мне нравится"),
+                ("Veo", "я вижу"),
+                ("Es", "это"),
+            ]
+            templates_verb = [
+                ("Quiero", "я хочу"),
+                ("Puedo", "я могу"),
+                ("Voy a", "я собираюсь"),
+            ]
+            templates_other = [
+                ("Digo", "я говорю"),
+                ("Veo", "я вижу"),
+                ("Tengo", "у меня есть"),
+            ]
+
+            for n, target in enumerate(picked):
+                tw = word_id[target]
+                cat = tw["categoryId"]
+                if cat == "verbos":
+                    tmpl = templates_verb
+                elif cat in ("expresiones", "numeros", "colores", "emociones"):
+                    tmpl = templates_other
+                else:
+                    tmpl = templates_noun
+                for j, (head_es, head_ru) in enumerate(tmpl[:2]):
+                    answer = f"{head_es} {tw['es']}"
+                    tokens = answer.split()
+                    shuffled = list(tokens)
+                    r.shuffle(shuffled)
+                    if len(shuffled) > 1 and shuffled == tokens:
+                        shuffled[0], shuffled[1] = shuffled[1], shuffled[0]
+                    ex_id = f"{lid}_sentence_{n}_{j}"
+                    ex = {
+                        "id": ex_id, "lessonId": lid, "kind": "build",
+                        "promptRu": f"Собери предложение: {head_ru} {tw['ru']}",
+                        "promptEs": f"Ordena la frase: {head_ru} {tw['ru']}",
+                        "wordId": target,
+                        "tokens": shuffled, "answer": answer,
+                    }
                     exercises.append(ex)
                     ex_ids.append(ex_id)
 
