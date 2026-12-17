@@ -14,6 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "SpanishGalaxy" / "Resources" / "content.json"
+OUT_WEB = ROOT / "docs" / "content.json"
 
 # --- Словарь: категория -> [(испанский, русский), ...] -----------------------
 CATEGORIES = [
@@ -519,9 +520,13 @@ def build():
         "exercises": exercises,
     }
 
+    payload = json.dumps(content, ensure_ascii=False, indent=2)
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(content, ensure_ascii=False, indent=2), encoding="utf-8")
+    OUT.write_text(payload, encoding="utf-8")
+    OUT_WEB.parent.mkdir(parents=True, exist_ok=True)
+    OUT_WEB.write_text(payload, encoding="utf-8")
     print(f"OK: {OUT}")
+    print(f"OK: {OUT_WEB}")
     print(f"levels={len(levels)} lessons={len(lessons)} words={len(words)} exercises={len(exercises)}")
 
 

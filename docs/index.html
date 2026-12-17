@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spanish Galaxy — веб-версия</title>
+  <style>
+    :root { --bg:#0b1020; --card:#151c34; --ink:#eef2ff; --muted:#aeb8d8; --accent:#7c5cff; --accent2:#ffb84d; --ok:#3ddc97; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, Segoe UI, sans-serif; background: radial-gradient(circle at 20% 0%, #1b2350 0, var(--bg) 45%); color:var(--ink); }
+    header { padding:28px 20px 16px; text-align:center; }
+    h1 { margin:0 0 6px; font-size:32px; letter-spacing:.5px; }
+    header p { margin:0; color:var(--muted); }
+    .tabs { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; padding:14px 12px; position:sticky; top:0; background:rgba(11,16,32,.92); backdrop-filter:blur(10px); z-index:2; }
+    button, select { font:inherit; }
+    .tab { background:#222b4d; color:var(--ink); border:1px solid #34406e; border-radius:999px; padding:9px 16px; cursor:pointer; }
+    .tab.active { background:var(--accent); border-color:var(--accent); }
+    main { max-width:1000px; margin:0 auto; padding:18px 14px 60px; }
+    .card { background:var(--card); border:1px solid #2a3359; border-radius:16px; padding:20px; margin:0 0 16px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:12px; }
+    .item { background:#1b2342; border:1px solid #313b68; border-radius:12px; padding:14px; cursor:pointer; }
+    .item:hover { border-color:var(--accent); }
+    .item h3 { margin:0 0 6px; font-size:16px; }
+    .item small { color:var(--muted); }
+    .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .badge { background:#2b3564; border-radius:999px; padding:4px 10px; font-size:12px; color:var(--muted); }
+    .progress { height:8px; background:#2a3359; border-radius:999px; overflow:hidden; margin:8px 0; }
+    .progress > i { display:block; height:100%; background:linear-gradient(90deg,var(--accent),var(--ok)); }
+    .btn { background:var(--accent); color:#fff; border:0; border-radius:10px; padding:10px 16px; cursor:pointer; }
+    .btn.ghost { background:#263056; border:1px solid #3a4779; }
+    .btn.gold { background:var(--accent2); color:#251800; font-weight:700; }
+    .hidden { display:none; }
+    .word { font-size:28px; font-weight:700; margin:10px 0; }
+    .muted { color:var(--muted); }
+    .opts { display:grid; gap:8px; margin-top:14px; }
+    .opt { text-align:left; background:#222b4d; color:var(--ink); border:1px solid #37426f; border-radius:10px; padding:12px 14px; cursor:pointer; }
+    .opt.correct { border-color:var(--ok); background:#173c34; }
+    .opt.wrong { border-color:#ff6b6b; background:#4a2330; }
+    .theory { line-height:1.65; color:#dbe2ff; }
+    .formula { display:inline-block; background:#2b3564; padding:8px 12px; border-radius:8px; margin:10px 0; }
+    input, select.field { background:#111830; color:var(--ink); border:1px solid #37426f; border-radius:8px; padding:9px 11px; }
+    label { display:block; margin:10px 0 4px; color:var(--muted); font-size:13px; }
+    ul { padding-left:18px; }
+    .cert { text-align:center; padding:36px 20px; border:2px solid var(--accent2); background:linear-gradient(135deg,#20294d,#151c34); }
+    .cert h2 { color:var(--accent2); }
+    .premium-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+    .plan { background:#1b2342; border:1px solid #46527f; border-radius:12px; padding:16px; text-align:center; }
+    .plan b { font-size:22px; }
+    .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#263056; border:1px solid #46527f; padding:10px 16px; border-radius:999px; z-index:5; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Spanish Galaxy</h1>
+  <p>Курс испанского A0–A2 · словарь · аудирование · упражнения</p>
+</header>
+
+<div class="tabs">
+  <button class="tab active" data-tab="course">Курс</button>
+  <button class="tab" data-tab="dictionary">Словарь</button>
+  <button class="tab" data-tab="profile">Профиль</button>
+  <button class="tab" data-tab="certificate">Сертификат</button>
+  <button class="tab" data-tab="premium">Premium</button>
+</div>
+
+<main>
+  <section id="tab-course"></section>
+  <section id="tab-dictionary" class="hidden"></section>
+  <section id="tab-profile" class="hidden"></section>
+  <section id="tab-certificate" class="hidden"></section>
+  <section id="tab-premium" class="hidden"></section>
+</main>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const state = {
+  content: null,
+  lang: localStorage.getItem('sg_lang') || 'ru',
+  done: new Set(JSON.parse(localStorage.getItem('sg_done') || '[]')),
+  lives: parseInt(localStorage.getItem('sg_lives') || '5', 10),
+  hint: parseInt(localStorage.getItem('sg_hint') || '3', 10),
+  premium: localStorage.getItem('sg_premium') === '1',
+  currentLesson: null,
+  questionIndex: 0,
+  answersCorrect: 0,
+};
+
+const $ = (sel) => document.querySelector(sel);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ui = (ru, es) => state.lang === 'ru' ? ru : es;
+const tr = (obj, ruKey, esKey) => obj[state.lang === 'ru' ? ruKey : esKey] || obj[ruKey];
+const save = () => {
+  localStorage.setItem('sg_lang', state.lang);
+  localStorage.setItem('sg_done', JSON.stringify([...state.done]));
+  localStorage.setItem('sg_lives', String(state.lives));
+  localStorage.setItem('sg_hint', String(state.hint));
+  localStorage.setItem('sg_premium', state.premium ? '1' : '0');
+};
+const toast = (msg) => {
+  const el = $('#toast'); el.textContent = msg; el.classList.remove('hidden');
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.add('hidden'), 2200);
+};
+
+function speak(text) {
+  if (!('speechSynthesis' in window)) { toast(ui('Аудио не поддерживается', 'Audio no disponible')); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'es-ES'; u.rate = 0.9;
+  speechSynthesis.speak(u);
+}
+
+async function init() {
+  const resp = await fetch('content.json');
+  state.content = await resp.json();
+  renderAll();
+}
+
+function totalLessons() { return state.content.lessons.length; }
+function progressPct() { return Math.round(state.done.size / totalLessons() * 100); }
+
+function renderAll() {
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === 'course'));
+  showTab('course');
+}
+
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  ['course','dictionary','profile','certificate','premium'].forEach(n => {
+    $('#tab-' + n).classList.toggle('hidden', n !== name);
+  });
+  if (name === 'course') renderCourse();
+  if (name === 'dictionary') renderDictionary();
+  if (name === 'profile') renderProfile();
+  if (name === 'certificate') renderCertificate();
+  if (name === 'premium') renderPremium();
+}
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+
+function renderCourse() {
+  const c = state.content;
+  const levelsHtml = c.levels.map(lv => {
+    const ls = lv.lessonIds.map(id => c.lessons.find(x => x.id === id));
+    const doneCount = ls.filter(l => state.done.has(l.id)).length;
+    return `<div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div><h2 style="margin:0">${esc(tr(lv,'titleRu','titleEs'))}</h2>
+        <div class="muted">${esc(tr(lv,'descRu','descEs'))}</div></div>
+        <div class="badge">${doneCount}/${ls.length}</div>
+      </div>
+      <div class="progress"><i style="width:${ls.length ? Math.round(doneCount/ls.length*100) : 0}%"></i></div>
+      <div class="grid">${ls.map(l => `
+        <div class="item" onclick="openLesson('${l.id}')">
+          <h3>${l.index}. ${esc(tr(l,'titleRu','titleEs'))}</h3>
+          <small>${state.done.has(l.id) ? '✓ ' + ui('пройден','completado') : ui('начать','empezar')} · ${l.exerciseIds.length} ${ui('упражнений','ejercicios')}</small>
+        </div>`).join('')}</div>
+    </div>`;
+  }).join('');
+  $('#tab-course').innerHTML = `
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div><h2 style="margin:0">${ui('Ваш прогресс','Tu progreso')}</h2>
+        <div class="muted">${state.done.size} / ${totalLessons()} · ${progressPct()}%</div></div>
+        <div class="row"><span class="badge">❤️ ${state.lives}</span><span class="badge">💡 ${state.hint}</span>
+        <button class="btn ghost" onclick="toggleLang()">${state.lang === 'ru' ? 'ES' : 'RU'}</button></div>
+      </div>
+      <div class="progress"><i style="width:${progressPct()}%"></i></div>
+    </div>${levelsHtml}`;
+}
+
+function toggleLang() { state.lang = state.lang === 'ru' ? 'es' : 'ru'; save(); renderAll(); }
+
+function openLesson(id) {
+  const l = state.content.lessons.find(x => x.id === id);
+  state.currentLesson = l; state.questionIndex = 0; state.answersCorrect = 0;
+  renderTheory(l);
+}
+
+function renderTheory(l) {
+  $('#tab-course').innerHTML = `<div class="card">
+    <div class="row" style="justify-content:space-between">
+      <span class="badge">${esc(tr(l,'titleRu','titleEs'))}</span>
+      <button class="btn ghost" onclick="renderCourse()">← ${ui('к курсу','al curso')}</button>
+    </div>
+    <h2>${ui('Теория','Teoría')}</h2>
+    <div class="theory">${esc(tr(l,'theoryRu','theoryEs'))}</div>
+    <div class="formula">${esc(l.formula)}</div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" onclick="startExercises()">${ui('Начать упражнения','Empezar ejercicios')}</button>
+      <button class="btn ghost" onclick="speak(${JSON.stringify(l.formula).replace(/"/g,'&quot;')})">🔊 ${ui('Послушать','Escuchar')}</button>
+    </div>
+  </div>`;
+}
+
+function startExercises() {
+  if (state.lives <= 0) {
+    toast(ui('Нет жизней. Купите восстановление в Premium.','Sin vidas. Restaura en Premium.')); return;
+  }
+  renderQuestion();
+}
+
+function currentExercise() {
+  const l = state.currentLesson;
+  const ex = state.content.exercises.find(x => x.id === l.exerciseIds[state.questionIndex]);
+  return ex;
+}
+
+function renderQuestion() {
+  const ex = currentExercise();
+  if (!ex) return finishLesson();
+  const total = state.currentLesson.exerciseIds.length;
+  const optionsHtml = (ex.options || []).map(o => {
+    const w = state.content.words.find(x => x.id === o);
+    const label = state.lang === 'ru' ? w.ru : w.es;
+    return `<button class="opt" onclick="answer('${o}', this)">${esc(label)}</button>`;
+  }).join('');
+  const listenBtn = ex.audioEs ? `<button class="btn ghost" onclick="speak(${JSON.stringify(ex.audioEs).replace(/"/g,'&quot;')})">🔊 ${ui('Послушать','Escuchar')}</button>` : '';
+  const buildHtml = ex.tokens ? `<div class="row" id="buildRow"><span id="buildText" class="word"></span></div>
+    <div class="opts">${ex.tokens.map((t,i) => `<button class="opt" onclick="addToken(${i}, this)">${esc(t)}</button>`).join('')}</div>
+    <button class="btn" style="margin-top:12px" onclick="checkBuild()">${ui('Проверить','Comprobar')}</button>` : '';
+  $('#tab-course').innerHTML = `<div class="card">
+    <div class="row" style="justify-content:space-between">
+      <span class="badge">${state.questionIndex + 1} / ${total}</span>
+      <span class="badge">❤️ ${state.lives} · 💡 ${state.hint}</span>
+    </div>
+    <h2>${esc(ex.promptRu && state.lang === 'ru' ? ex.promptRu : ex.promptEs)}</h2>
+    ${listenBtn}
+    ${optionsHtml ? `<div class="opts">${optionsHtml}</div>` : ''}
+    ${buildHtml}
+    <div style="margin-top:14px">
+      <button class="btn ghost" onclick="useHint('${ex.id}')">💡 ${ui('Подсказка','Pista')}</button>
+    </div>
+  </div>`;
+}
+
+function answer(id, btn) {
+  const ex = currentExercise();
+  const correct = ex.answerId === id;
+  if (correct) { state.answersCorrect++; btn.classList.add('correct'); }
+  else { state.lives--; btn.classList.add('wrong'); save(); }
+  setTimeout(() => { state.questionIndex++; renderQuestion(); }, 550);
+}
+
+function addToken(i, btn) {
+  const ex = currentExercise();
+  const row = $('#buildText');
+  const cur = row.textContent.trim();
+  row.textContent = (cur ? cur + ' ' : '') + ex.tokens[i];
+  btn.disabled = true;
+}
+
+function checkBuild() {
+  const ex = currentExercise();
+  const val = $('#buildText').textContent.trim().replace(/\s+/g,' ');
+  if (val.toLowerCase() === ex.answer.toLowerCase()) { state.answersCorrect++; }
+  else { state.lives--; save(); }
+  state.questionIndex++;
+  renderQuestion();
+}
+
+function useHint(exId) {
+  const ex = state.content.exercises.find(x => x.id === exId);
+  if (state.hint <= 0) { toast(ui('Подсказки закончились','Sin pistas')); return; }
+  state.hint--; save();
+  const ans = ex.answerId ? state.content.words.find(x => x.id === ex.answerId).es : ex.answer;
+  toast(ui('Ответ: ' + ans, 'Respuesta: ' + ans));
+  renderQuestion();
+}
+
+function finishLesson() {
+  const l = state.currentLesson;
+  const passed = state.answersCorrect >= Math.ceil(l.exerciseIds.length * 0.7);
+  if (passed) { state.done.add(l.id); save(); }
+  $('#tab-course').innerHTML = `<div class="card cert">
+    <h2>${passed ? ui('Урок пройден!','¡Lección completada!') : ui('Почти получилось','Casi lo logras')}</h2>
+    <p>${state.answersCorrect} / ${l.exerciseIds.length} ${ui('правильных ответов','respuestas correctas')}</p>
+    <div class="row" style="justify-content:center; margin-top:16px">
+      <button class="btn" onclick="renderCourse()">${ui('К курсу','Al curso')}</button>
+      <button class="btn ghost" onclick="openLesson('${l.id}')">${ui('Повторить','Repetir')}</button>
+    </div>
+  </div>`;
+}
+
+function renderDictionary() {
+  const c = state.content;
+  const cats = c.categories || [];
+  const selected = state.dictCat || '';
+  const words = selected ? c.words.filter(w => w.categoryId === selected || w.categories?.includes(selected)) : c.words;
+  $('#tab-dictionary').innerHTML = `<div class="card">
+    <h2>${ui('Словарь','Diccionario')}</h2>
+    <div class="row">
+      <select class="field" onchange="state.dictCat=this.value; renderDictionary()">
+        <option value="">${ui('Все категории','Todas las categorías')}</option>
+        ${cats.map(cat => `<option value="${cat.id}" ${selected === cat.id ? 'selected' : ''}>${esc(tr(cat,'titleRu','titleEs'))}</option>`).join('')}
+      </select>
+      <input id="wordSearch" placeholder="${ui('Поиск…','Buscar…')}" value="${esc(state.wordQuery || '')}" oninput="state.wordQuery=this.value; renderDictionary()">
+    </div>
+    <div class="grid" style="margin-top:14px">${words.slice(0,200).map(w => `
+      <div class="item" onclick="speak('${esc(w.es).replace(/'/g,"\\'")}')">
+        <div class="word" style="font-size:20px">${esc(w.es)}</div>
+        <div>${esc(w.ru)}</div><small>${esc(w.categoryId || '')}</small>
+      </div>`).join('')}</div>
+    ${words.length > 200 ? `<p class="muted">${ui('Показаны первые 200 слов.','Primeras 200 palabras.')}</p>` : ''}
+  </div>`;
+  const q = (state.wordQuery || '').toLowerCase();
+  if (q) {
+    const matches = words.filter(w => w.ru.toLowerCase().includes(q) || w.es.toLowerCase().includes(q));
+    $('#tab-dictionary .grid').innerHTML = matches.slice(0,200).map(w => `
+      <div class="item" onclick="speak('${w.es.replace(/'/g,"\\'")}')"><div class="word" style="font-size:20px">${esc(w.es)}</div><div>${esc(w.ru)}</div></div>`).join('');
+  }
+}
+
+function renderProfile() {
+  const pct = progressPct();
+  $('#tab-profile').innerHTML = `<div class="card">
+    <h2>${ui('Профиль','Perfil')}</h2>
+    <p>${ui('Пройдено уроков','Lecciones completadas')}: ${state.done.size} / ${totalLessons()} (${pct}%)</p>
+    <div class="progress"><i style="width:${pct}%"></i></div>
+    <div class="row" style="margin-top:14px">
+      <span class="badge">❤️ ${ui('Жизни','Vidas')}: ${state.lives}</span>
+      <span class="badge">💡 ${ui('Подсказки','Pistas')}: ${state.hint}</span>
+      <span class="badge">${state.premium ? 'Premium ✓' : 'Free'}</span>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn ghost" onclick="toggleLang()">${ui('Язык интерфейса','Idioma de la interfaz')}: ${state.lang === 'ru' ? 'Русский' : 'Español'}</button>
+      <button class="btn ghost" onclick="resetProgress()">${ui('Сбросить прогресс','Reiniciar progreso')}</button>
+    </div>
+  </div>`;
+}
+
+function resetProgress() {
+  if (!confirm(ui('Сбросить весь прогресс?','¿Reiniciar todo el progreso?'))) return;
+  state.done.clear(); state.lives = 5; state.hint = 3; save(); renderAll();
+  toast(ui('Прогресс сброшен','Progreso reiniciado'));
+}
+
+function renderCertificate() {
+  const ready = progressPct() === 100;
+  $('#tab-certificate').innerHTML = `<div class="card ${ready ? 'cert' : ''}">
+    <h2>${ui('Сертификат','Certificado')}</h2>
+    ${ready ? `<h2>Spanish Galaxy</h2>
+      <p>${ui('Сертификат об успешном завершении курса','Certificado de finalización del curso')}</p>
+      <p>A0 · A1 · A2</p><p>${new Date().toLocaleDateString()}</p>`
+      : `<p class="muted">${ui('Пройдите все 50 уроков, чтобы получить сертификат.','Completa las 50 lecciones para obtener el certificado.')}</p>
+         <div class="progress"><i style="width:${progressPct()}%"></i></div>`}
+  </div>`;
+}
+
+function renderPremium() {
+  $('#tab-premium').innerHTML = `<div class="card">
+    <h2>Spanish Galaxy Premium</h2>
+    <p class="muted">${ui('Сейчас это демонстрационный режим. Реальные покупки появятся в App Store.','Modo demostración. Las compras reales estarán en App Store.')}</p>
+    <div class="premium-grid">
+      <div class="plan"><b>1 ${ui('месяц','mes')}</b><p>€2.99</p><button class="btn gold" onclick="buyPremium()">${ui('Купить','Comprar')}</button></div>
+      <div class="plan"><b>12 ${ui('месяцев','meses')}</b><p>€19.99</p><button class="btn gold" onclick="buyPremium()">${ui('Купить','Comprar')}</button></div>
+      <div class="plan"><b>${ui('навсегда','para siempre')}</b><p>€49.99</p><button class="btn gold" onclick="buyPremium()">${ui('Купить','Comprar')}</button></div>
+    </div>
+    <p class="muted" style="margin-top:14px">${ui('Premium: безлимитные жизни, подсказки и все уровни.','Premium: vidas ilimitadas, pistas y todos los niveles.')}</p>
+  </div>`;
+}
+
+function buyPremium() {
+  state.premium = true; state.lives = 999; state.hint = 999; save();
+  toast(ui('Premium активирован (демо)','Premium activado (demo)'));
+  renderProfile();
+}
+
+init();
+</script>
+</body>
+</html>
