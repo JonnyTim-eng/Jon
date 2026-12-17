@@ -173,6 +173,8 @@ struct LessonView: View {
 
     private func optionsView(_ exercise: Exercise) -> some View {
         let options = content.optionWords(for: exercise)
+        let primary: (Word) -> String = exercise.kind == .reverse ? { $0.es } : { $0.ru }
+        let secondary: (Word) -> String = exercise.kind == .reverse ? { $0.ru } : { $0.es }
         return LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
             ForEach(options) { word in
                 let isSelected = selectedWordId == word.id
@@ -181,9 +183,9 @@ struct LessonView: View {
                     speech.speak(word.es)
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(word.es)
+                        Text(primary(word))
                             .font(.subheadline.weight(.semibold))
-                        Text(word.ru)
+                        Text(secondary(word))
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }

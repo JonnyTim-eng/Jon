@@ -209,7 +209,7 @@ function renderQuestion() {
   const total = state.currentLesson.exerciseIds.length;
   const optionsHtml = (ex.options || []).map(o => {
     const w = state.content.words.find(x => x.id === o);
-    const label = state.lang === 'ru' ? w.ru : w.es;
+    const label = ex.kind === 'reverse' ? w.es : w.ru;
     return `<button class="opt" onclick="answer('${o}', this)">${esc(label)}</button>`;
   }).join('');
   const listenBtn = ex.audioEs ? `<button class="btn ghost" onclick="speak(${JSON.stringify(ex.audioEs).replace(/"/g,'&quot;')})">🔊 ${ui('Послушать','Escuchar')}</button>` : '';
