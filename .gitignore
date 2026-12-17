@@ -1,0 +1,19 @@
+# Xcode
+*.xcodeproj/
+*.xcworkspace/
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+
+# SwiftPM / packages
+.build/
+.swiftpm/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local overrides
+*.mobileprovision
+*.p12

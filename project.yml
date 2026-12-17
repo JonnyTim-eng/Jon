@@ -1,0 +1,56 @@
+name: SpanishGalaxy
+
+options:
+  bundleIdPrefix: com.spanishgalaxy
+  deploymentTarget:
+    iOS: "16.0"
+  generateEmptyDirectories: true
+  createIntermediateGroups: true
+
+settingGroups:
+  app:
+    PRODUCT_NAME: Spanish Galaxy
+    PRODUCT_BUNDLE_IDENTIFIER: com.spanishgalaxy.app
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: 1
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    INFOPLIST_FILE: SpanishGalaxy/Supporting/Info.plist
+    CODE_SIGN_STYLE: Automatic
+
+targets:
+  SpanishGalaxy:
+    type: application
+    platform: iOS
+    sources:
+      - SpanishGalaxy/App
+      - SpanishGalaxy/Models
+      - SpanishGalaxy/Services
+      - SpanishGalaxy/Views
+    resources:
+      - SpanishGalaxy/Resources
+    settings:
+      groups: [app]
+
+  SpanishGalaxyTests:
+    type: unit-test-bundle
+    platform: iOS
+    dependencies:
+      - target: SpanishGalaxy
+    sources:
+      - SpanishGalaxyTests
+    resources:
+      - SpanishGalaxy/Resources/content.json
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.spanishgalaxy.tests
+      TEST_HOST: "$(BUILT_PRODUCTS_DIR)/SpanishGalaxy.app/SpanishGalaxy"
+
+schemes:
+  SpanishGalaxy:
+    build:
+      targets:
+        SpanishGalaxy: [run, test, profile, analyze, archive]
+        SpanishGalaxyTests: [test]
+    test:
+      targets:
+        - SpanishGalaxyTests
