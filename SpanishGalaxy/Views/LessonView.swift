@@ -301,9 +301,9 @@ struct LessonView: View {
     }
 
     private func hintText(_ exercise: Exercise) -> String {
-        let answer = exercise.answerId.flatMap { content.wordsById[$0] } 
-        if let answer {
-            return "\(answer.es) — \(answer.ru)"
+        let id = exercise.answerId ?? exercise.wordId
+        if let id, let word = content.wordsById[id] {
+            return word.ru
         }
         return exercise.answer ?? "—"
     }

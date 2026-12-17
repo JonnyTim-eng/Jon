@@ -25,8 +25,6 @@ struct PaywallView: View {
                                                    es: "Vidas ilimitadas"))
                         FeatureRow(text: lang.text(ru: "Аудирование от носителей",
                                                    es: "Audio de hablantes nativos"))
-                        FeatureRow(text: lang.text(ru: "Неограниченные подсказки",
-                                                   es: "Pistas ilimitadas"))
                         FeatureRow(text: lang.text(ru: "Именной сертификат каждого уровня",
                                                    es: "Certificado nominal de cada nivel"))
                     }

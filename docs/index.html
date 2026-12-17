@@ -79,7 +79,6 @@ const state = {
   lang: localStorage.getItem('sg_lang') || 'ru',
   done: new Set(JSON.parse(localStorage.getItem('sg_done') || '[]')),
   lives: parseInt(localStorage.getItem('sg_lives') || '5', 10),
-  hint: parseInt(localStorage.getItem('sg_hint') || '3', 10),
   premium: localStorage.getItem('sg_premium') === '1',
   currentLesson: null,
   questionIndex: 0,
@@ -94,7 +93,6 @@ const save = () => {
   localStorage.setItem('sg_lang', state.lang);
   localStorage.setItem('sg_done', JSON.stringify([...state.done]));
   localStorage.setItem('sg_lives', String(state.lives));
-  localStorage.setItem('sg_hint', String(state.hint));
   localStorage.setItem('sg_premium', state.premium ? '1' : '0');
 };
 const toast = (msg) => {
@@ -161,7 +159,7 @@ function renderCourse() {
       <div class="row" style="justify-content:space-between">
         <div><h2 style="margin:0">${ui('Ваш прогресс','Tu progreso')}</h2>
         <div class="muted">${state.done.size} / ${totalLessons()} · ${progressPct()}%</div></div>
-        <div class="row"><span class="badge">❤️ ${state.lives}</span><span class="badge">💡 ${state.hint}</span>
+        <div class="row"><span class="badge">❤️ ${state.lives}</span><span class="badge">💡 ∞</span>
         <button class="btn ghost" onclick="toggleLang()">${state.lang === 'ru' ? 'ES' : 'RU'}</button></div>
       </div>
       <div class="progress"><i style="width:${progressPct()}%"></i></div>
@@ -221,7 +219,7 @@ function renderQuestion() {
   $('#tab-course').innerHTML = `<div class="card">
     <div class="row" style="justify-content:space-between">
       <span class="badge">${state.questionIndex + 1} / ${total}</span>
-      <span class="badge">❤️ ${state.lives} · 💡 ${state.hint}</span>
+      <span class="badge">❤️ ${state.lives} · 💡 ∞</span>
     </div>
     <h2>${esc(ex.promptRu && state.lang === 'ru' ? ex.promptRu : ex.promptEs)}</h2>
     ${listenBtn}
@@ -260,10 +258,10 @@ function checkBuild() {
 
 function useHint(exId) {
   const ex = state.content.exercises.find(x => x.id === exId);
-  if (state.hint <= 0) { toast(ui('Подсказки закончились','Sin pistas')); return; }
-  state.hint--; save();
-  const ans = ex.answerId ? state.content.words.find(x => x.id === ex.answerId).es : ex.answer;
-  toast(ui('Ответ: ' + ans, 'Respuesta: ' + ans));
+  const id = ex.answerId || ex.wordId;
+  const word = id ? state.content.words.find(x => x.id === id) : null;
+  const ru = word ? word.ru : (ex.answer || '');
+  toast(ui('Подсказка: ' + ru, 'Pista: ' + ru));
   renderQuestion();
 }
 
@@ -318,7 +316,7 @@ function renderProfile() {
     <div class="progress"><i style="width:${pct}%"></i></div>
     <div class="row" style="margin-top:14px">
       <span class="badge">❤️ ${ui('Жизни','Vidas')}: ${state.lives}</span>
-      <span class="badge">💡 ${ui('Подсказки','Pistas')}: ${state.hint}</span>
+      <span class="badge">💡 ${ui('Подсказки','Pistas')}: ∞</span>
       <span class="badge">${state.premium ? 'Premium ✓' : 'Free'}</span>
     </div>
     <div class="row" style="margin-top:16px">
@@ -330,7 +328,7 @@ function renderProfile() {
 
 function resetProgress() {
   if (!confirm(ui('Сбросить весь прогресс?','¿Reiniciar todo el progreso?'))) return;
-  state.done.clear(); state.lives = 5; state.hint = 3; save(); renderAll();
+  state.done.clear(); state.lives = 5; save(); renderAll();
   toast(ui('Прогресс сброшен','Progreso reiniciado'));
 }
 
@@ -355,12 +353,12 @@ function renderPremium() {
       <div class="plan"><b>12 ${ui('месяцев','meses')}</b><p>€19.99</p><button class="btn gold" onclick="buyPremium()">${ui('Купить','Comprar')}</button></div>
       <div class="plan"><b>${ui('навсегда','para siempre')}</b><p>€49.99</p><button class="btn gold" onclick="buyPremium()">${ui('Купить','Comprar')}</button></div>
     </div>
-    <p class="muted" style="margin-top:14px">${ui('Premium: безлимитные жизни, подсказки и все уровни.','Premium: vidas ilimitadas, pistas y todos los niveles.')}</p>
+    <p class="muted" style="margin-top:14px">${ui('Premium: безлимитные жизни и все уровни. Подсказки доступны всем без ограничений.','Premium: vidas ilimitadas y todos los niveles. Las pistas son ilimitadas para todos.')}</p>
   </div>`;
 }
 
 function buyPremium() {
-  state.premium = true; state.lives = 999; state.hint = 999; save();
+  state.premium = true; state.lives = 999; save();
   toast(ui('Premium активирован (демо)','Premium activado (demo)'));
   renderProfile();
 }

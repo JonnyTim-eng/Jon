@@ -49,11 +49,7 @@ final class ProgressStore: ObservableObject {
     }
 
     func useHint() -> Bool {
-        guard state.isPremium || state.hintsLeft > 0 else { return false }
-        if !state.isPremium {
-            state.hintsLeft -= 1
-        }
-        return true
+        true
     }
 
     func toggleFavorite(_ wordId: String) {
