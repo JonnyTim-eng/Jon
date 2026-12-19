@@ -96,33 +96,10 @@ function toast(msg) {
   const t = $('#toast'); t.textContent = msg; t.classList.remove('hidden');
   clearTimeout(toast._tm); toast._tm = setTimeout(() => t.classList.add('hidden'), 1800);
 }
-function speakEs(text) {
-  if (!('speechSynthesis' in window)) { toast(ui('Озвучка не поддерживается в этом браузере','Audio no disponible')); return; }
-  try { speechSynthesis.cancel(); } catch(e) {}
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'es-ES'; u.rate = 0.82; u.pitch = 1.0; u.volume = 1.0;
-  const voices = (speechSynthesis.getVoices && speechSynthesis.getVoices()) || [];
-  const pick = (fn) => voices.find(fn);
-  const v = pick(v => /es[-_]ES/i.test(v.lang) && /google|microsoft|natural|helena|elvira|alvaro|pablo|dalia/i.test(v.name))
-         || pick(v => /es[-_]ES/i.test(v.lang))
-         || pick(v => /^es/i.test(v.lang));
-  if (v) u.voice = v;
-  // some browsers load voices async
-  if (!voices.length) {
-    let done = false;
-    const once = () => { if (done) return; done = true; speechSynthesis.onvoiceschanged = null; speakEs(text); };
-    speechSynthesis.onvoiceschanged = once;
-    setTimeout(() => { if (!done) { done = true; try { speechSynthesis.speak(u); } catch(e){} } }, 250);
-    return;
-  }
-  speechSynthesis.speak(u);
-}
 
 async function init() {
   const resp = await fetch('content.json');
   state.content = await resp.json();
-  // warm voices
-  if ('speechSynthesis' in window) { try { speechSynthesis.getVoices(); } catch(e){} }
   renderAll();
 }
 function totalLessons() { return state.content.lessons.length; }
@@ -187,7 +164,7 @@ function renderCourse() {
         </div>
       </div>
       <div class="progress"><div class="bar" style="width:${progressPct()}%"></div></div>
-      <div class="note small" style="margin-top:12px">${ui('Повседневная версия: бытовые темы, грамматика, транскрипция и нормальная озвучка слов.','Versión diaria: temas cotidianos, gramática, transcripción y audio claro.')}</div>
+      <div class="note small" style="margin-top:12px">${ui('Повседневная версия: бытовые темы, грамматика и транскрипция.','Versión diaria: temas cotidianos, gramática y transcripción.')}</div>
     </div>
     <div class="grid" style="margin-top:14px">${cards}</div>`;
 }
@@ -203,8 +180,7 @@ function openLesson(id) {
 
 function renderLessonIntro() {
   const l = state.currentLesson;
-  const words = (l.wordIds||[]).map(id => state.content.words.find(w=>w.id===id)).filter(Boolean);
-  const wordChips = words.map(w => `<button class="token" onclick="speakEs(${JSON.stringify(w.es).replace(/"/g,'&quot;')})" title="${esc(w.tr||'')}">${esc(w.es)} <span class="muted small">[${esc(w.tr||'')}]</span></button>`).join(' ');
+  const words = (l.wordIds||[]).map(id => state.content.words.find(w=>w.id===id)).filter(Boolean);  const wordChips = words.map(w => `<span class="token" title="${esc(w.tr||'')}">${esc(w.es)} <span class="muted small">[${esc(w.tr||'')}]</span></span>`).join(' ');
   $('#tab-course').innerHTML = `
     <div class="card">
       <button class="btn ghost" onclick="renderCourse()">← ${ui('Назад к курсу','Volver')}</button>
@@ -213,7 +189,7 @@ function renderLessonIntro() {
       <div class="note">${esc(tr(l,'theoryRu','theoryEs'))}</div>
       <div style="margin-top:12px"><span class="muted">${ui('Формула/пример','Fórmula/ejemplo')}:</span> <strong>${esc(l.formula||'')}</strong></div>
       <div class="hr"></div>
-      <div class="muted small" style="margin-bottom:8px">${ui('Слова урока (нажми, чтобы услышать):','Palabras de la lección (toca para oír):')}</div>
+      <div class="muted small" style="margin-bottom:8px">${ui('Слова урока:','Palabras de la lección:')}</div>
       <div class="row">${wordChips || `<span class="muted">${ui('Грамматический урок','Lección de gramática')}</span>`}</div>
       <div class="row" style="margin-top:16px">
         <button class="btn" onclick="startExercises()">${ui('Начать упражнения','Empezar ejercicios')}</button>
@@ -279,7 +255,6 @@ function renderQuestion() {
       <div style="margin-top:12px" class="muted small">${esc(tr(l,'titleRu','titleEs'))}</div>
       <h2 style="margin:6px 0 8px">${esc(prompt)}</h2>
       ${word ? `<div class="row" style="margin:6px 0 8px">
-          <button class="btn ghost" onclick="speakEs(${JSON.stringify(word.es).replace(/"/g,'&quot;')})">🔊 ${ui('Прослушать','Escuchar')}</button>
           ${pron ? `<span class="muted">${ui('Читается:','Se lee:')} <strong>${esc(pron)}</strong></span>` : ''}
         </div>` : ''}
       ${body}
@@ -298,7 +273,6 @@ function answerWord(id, btn) {
   fb.innerHTML = ok
     ? `<span style="color:var(--ok)">${ui('Верно','Correcto')}:</span> ${esc(correct.es)} — ${esc(correct.ru)} ${correct.tr?`<span class="muted">[${esc(correct.tr)}]</span>`:''}`
     : `<span style="color:var(--bad)">${ui('Не совсем','No exactamente')}.</span> ${ui('Правильно','Correcto')}: ${esc(correct.es)} — ${esc(correct.ru)} ${correct.tr?`<span class="muted">[${esc(correct.tr)}]</span>`:''}`;
-  if (ok && correct) speakEs(correct.es);
   state.questionIndex++;
   setTimeout(renderQuestion, ok ? 700 : 1200);
 }
@@ -333,7 +307,6 @@ function checkBuild() {
   const fb = $('#q-feedback');
   if (ok) {
     state.answersCorrect++; fb.innerHTML = `<span style="color:var(--ok)">${ui('Верно!','¡Correcto!')}</span> ${esc(ex.answer)}`;
-    speakEs(ex.answer);
     state.questionIndex++; setTimeout(renderQuestion, 750);
   } else {
     fb.innerHTML = `<span style="color:var(--bad)">${ui('Почти.','Casi.')}</span> ${ui('Подсказка','Pista')}: <strong>${esc(ex.answer||'')}</strong>`;
@@ -383,7 +356,7 @@ function renderDictionary() {
           ${cats.map(c=>`<option value="${c.id}" ${cat===c.id?'selected':''}>${c.icon||''} ${esc(tr(c,'titleRu','titleEs'))}</option>`).join('')}
         </select>
       </div>
-      <div class="muted small" style="margin-top:8px">${ui('Нажми 🔊 для озвучки. Транскрипция — примерное русское чтение.','Pulsa 🔊 para oír. La transcripción es una guía aproximada.')}</div>
+      <div class="muted small" style="margin-top:8px">${ui('Транскрипция — примерное русское чтение.','La transcripción es una guía aproximada.')}</div>
     </div>
     <div class="card" style="margin-top:14px">
       <div class="list">
@@ -392,7 +365,7 @@ function renderDictionary() {
             <div><strong>${esc(w.es)}</strong> <span class="muted">— ${esc(w.ru)}</span></div>
             <div class="muted small">[${esc(w.tr||'')}]</div>
           </div>
-          <button class="btn ghost" onclick="speakEs(${JSON.stringify(w.es).replace(/"/g,'&quot;')})">🔊</button>
+          <button class="btn ghost" >🔊</button>
         </div>`).join('') || `<div class="muted">${ui('Ничего не найдено','Nada encontrado')}</div>`}
       </div>
     </div>`;
