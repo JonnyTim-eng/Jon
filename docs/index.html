@@ -52,7 +52,7 @@
 <body>
 <header>
   <h1>Spanish Galaxy</h1>
-  <p>Курс испанского A0–A2 · словарь · аудирование · упражнения</p>
+  <p>Курс испанского A0–A2 · словарь · упражнения</p>
 </header>
 
 <div class="tabs">
@@ -100,13 +100,6 @@ const toast = (msg) => {
   clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.add('hidden'), 2200);
 };
 
-function speak(text) {
-  if (!('speechSynthesis' in window)) { toast(ui('Аудио не поддерживается', 'Audio no disponible')); return; }
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'es-ES'; u.rate = 0.9;
-  speechSynthesis.speak(u);
-}
 
 async function init() {
   const resp = await fetch('content.json');
@@ -185,7 +178,7 @@ function renderTheory(l) {
     <div class="formula">${esc(l.formula)}</div>
     <div class="row" style="margin-top:14px">
       <button class="btn" onclick="startExercises()">${ui('Начать упражнения','Empezar ejercicios')}</button>
-      <button class="btn ghost" onclick="speak(${JSON.stringify(l.formula).replace(/"/g,'&quot;')})">🔊 ${ui('Послушать','Escuchar')}</button>
+
     </div>
   </div>`;
 }
@@ -212,7 +205,6 @@ function renderQuestion() {
     const label = ex.kind === 'reverse' ? w.es : w.ru;
     return `<button class="opt" onclick="answer('${o}', this)">${esc(label)}</button>`;
   }).join('');
-  const listenBtn = ex.audioEs ? `<button class="btn ghost" onclick="speak(${JSON.stringify(ex.audioEs).replace(/"/g,'&quot;')})">🔊 ${ui('Послушать','Escuchar')}</button>` : '';
   const buildHtml = ex.tokens ? `<div class="row" id="buildRow"><span id="buildText" class="word"></span></div>
     <div class="opts">${ex.tokens.map((t,i) => `<button class="opt" onclick="addToken(${i}, this)">${esc(t)}</button>`).join('')}</div>
     <button class="btn" style="margin-top:12px" onclick="checkBuild()">${ui('Проверить','Comprobar')}</button>` : '';
@@ -222,7 +214,6 @@ function renderQuestion() {
       <span class="badge">❤️ ${state.lives} · 💡 ∞</span>
     </div>
     <h2>${esc(ex.promptRu && state.lang === 'ru' ? ex.promptRu : ex.promptEs)}</h2>
-    ${listenBtn}
     ${optionsHtml ? `<div class="opts">${optionsHtml}</div>` : ''}
     ${buildHtml}
     <div style="margin-top:14px">
@@ -294,7 +285,7 @@ function renderDictionary() {
       <input id="wordSearch" placeholder="${ui('Поиск…','Buscar…')}" value="${esc(state.wordQuery || '')}" oninput="state.wordQuery=this.value; renderDictionary()">
     </div>
     <div class="grid" style="margin-top:14px">${words.slice(0,200).map(w => `
-      <div class="item" onclick="speak('${esc(w.es).replace(/'/g,"\\'")}')">
+      <div class="item">
         <div class="word" style="font-size:20px">${esc(w.es)}</div>
         <div>${esc(w.ru)}</div><small>${esc(w.categoryId || '')}</small>
       </div>`).join('')}</div>
@@ -304,7 +295,7 @@ function renderDictionary() {
   if (q) {
     const matches = words.filter(w => w.ru.toLowerCase().includes(q) || w.es.toLowerCase().includes(q));
     $('#tab-dictionary .grid').innerHTML = matches.slice(0,200).map(w => `
-      <div class="item" onclick="speak('${w.es.replace(/'/g,"\\'")}')"><div class="word" style="font-size:20px">${esc(w.es)}</div><div>${esc(w.ru)}</div></div>`).join('');
+      <div class="item"><div class="word" style="font-size:20px">${esc(w.es)}</div><div>${esc(w.ru)}</div></div>`).join('');
   }
 }
 
