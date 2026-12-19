@@ -3,7 +3,6 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <title>Spanish Galaxy — веб-версия</title>
   <style>
     :root { --bg:#0b1020; --card:#151c34; --ink:#eef2ff; --muted:#aeb8d8; --accent:#7c5cff; --accent2:#ffb84d; --ok:#3ddc97; }
@@ -32,8 +31,6 @@
     .btn.gold { background:var(--accent2); color:#251800; font-weight:700; }
     .hidden { display:none; }
     .word { font-size:28px; font-weight:700; margin:10px 0; }
-    .picto { font-size:42px; line-height:1; text-align:center; margin:0 0 8px; }
-    .hero { height:120px; border-radius:16px; margin-bottom:16px; background:linear-gradient(120deg,#3a2b7a,#7c5cff 50%,#ffb84d); display:flex; align-items:center; justify-content:center; font-size:52px; letter-spacing:8px; border:1px solid #46527f; }
     .muted { color:var(--muted); }
     .opts { display:grid; gap:8px; margin-top:14px; }
     .opt { text-align:left; background:#222b4d; color:var(--ink); border:1px solid #37426f; border-radius:10px; padding:12px 14px; cursor:pointer; }
@@ -77,11 +74,8 @@
 <div id="toast" class="toast hidden"></div>
 
 <script>
-const CONTENT_VERSION = '20261217d';
-
 const state = {
   content: null,
-  catById: {},
   lang: localStorage.getItem('sg_lang') || 'ru',
   done: new Set(JSON.parse(localStorage.getItem('sg_done') || '[]')),
   lives: parseInt(localStorage.getItem('sg_lives') || '5', 10),
@@ -95,35 +89,6 @@ const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ui = (ru, es) => state.lang === 'ru' ? ru : es;
 const tr = (obj, ruKey, esKey) => obj[state.lang === 'ru' ? ruKey : esKey] || obj[ruKey];
-
-const WORD_PICTO = {
-  'el pan':'🍞','la leche':'🥛','el queso':'🧀','la carne':'🥩','el pescado':'🐟','el arroz':'🍚','la pasta':'🍝','el aceite':'🫒','la sal':'🧂','el azúcar':'🍬','el café':'☕','el té':'🍵','el agua':'💧','el jugo':'🧃','la cerveza':'🍺','el vino':'🍷','la manzana':'🍎','la naranja':'🍊','el plátano':'🍌','la ensalada':'🥗',
-  'la madre':'👩','el padre':'👨','la hermana':'👧','el hermano':'👦','la abuela':'👵','el abuelo':'👴','la hija':'👧','el hijo':'👦','la esposa':'👰','el marido':'🤵','la tía':'👩','el tío':'👨','la prima':'👧','el primo':'👦','el bebé':'👶','la familia':'👨‍👩‍👧','el amigo':'🧑','la amiga':'👩',
-  'la ciudad':'🏙️','la calle':'🛣️','la plaza':'⛲','el parque':'🌳','el museo':'🏛️','el mercado':'🧺','la tienda':'🏪','el restaurante':'🍽️','la estación':'🚉','el aeropuerto':'✈️','el metro':'🚇','el autobús':'🚌','el taxi':'🚕','el tren':'🚆','el coche':'🚗','la bicicleta':'🚲','el puente':'🌉','la iglesia':'⛪',
-  'la casa':'🏠','el piso':'🏢','la habitación':'🛏️','la cocina':'🍳','el baño':'🛁','el salón':'🛋️','la puerta':'🚪','la ventana':'🪟','la mesa':'🪑','la silla':'💺','la cama':'🛏️','el armario':'🗄️','la lámpara':'💡','el sofá':'🛋️','la nevera':'🧊','la lavadora':'🧺',
-  'la ropa':'👕','la camisa':'👔','la camiseta':'👕','el pantalón':'👖','el vestido':'👗','la falda':'👗','el abrigo':'🧥','la chaqueta':'🧥','el sombrero':'🎩','los zapatos':'👟','las botas':'🥾','las medias':'🧦','el cinturón':'🪢','la bufanda':'🧣','los guantes':'🧤','el bolsillo':'👝',
-  'el trabajo':'💼','el jefe':'🧑‍💼','el colega':'🤝','la oficina':'🏢','el contrato':'📄','el salario':'💶','la reunión':'🗓️','el proyecto':'📁','la empresa':'🏭','el cliente':'🧑','la herramienta':'🛠️','el ordenador':'💻','el teléfono':'📱','el correo':'📧',
-  'el tiempo':'⏳','el día':'🌞','la noche':'🌙','la mañana':'🌅','la tarde':'🌇','la semana':'📅','el mes':'🗓️','el año':'🎆','la hora':'⏰','el minuto':'⏱️','el segundo':'⏱️','hoy':'📍','mañana':'➡️','ayer':'⬅️','siempre':'♾️','nunca':'🚫',
-  'el viaje':'🧳','la maleta':'🧳','el pasaporte':'🛂','el billete':'🎫','el hotel':'🏨','la playa':'🏖️','el mar':'🌊','la montaña':'⛰️','el bosque':'🌲','el destino':'📍','la frontera':'🛃','la aduana':'🛃','el equipaje':'🧳','la guía':'🗺️',
-  'la salud':'❤️','el médico':'🧑‍⚕️','la enfermera':'👩‍⚕️','el hospital':'🏥','la farmacia':'💊','la medicina':'💊','la fiebre':'🤒','el dolor':'🤕','la garganta':'🗣️','el estómago':'🤢','el corazón':'❤️','la cabeza':'🙂','el brazo':'💪','la pierna':'🦵',
-  'el deporte':'🏅','el fútbol':'⚽','el baloncesto':'🏀','el tenis':'🎾','la natación':'🏊','correr':'🏃','el gimnasio':'🏋️','el equipo':'👥','el partido':'🏟️','el balón':'⚽','la victoria':'🏆','el entrenamiento':'🏋️',
-  'la naturaleza':'🌿','el sol':'☀️','la luna':'🌙','el cielo':'🌤️','la estrella':'⭐','el río':'🏞️','el árbol':'🌳','la flor':'🌸','la hierba':'🌿','el viento':'💨','la lluvia':'🌧️','la nieve':'❄️',
-  'la alegría':'😄','la tristeza':'😢','el amor':'❤️','el odio':'😠','el miedo':'😨','la ira':'😡','la sorpresa':'😲','la calma':'😌','el estrés':'😫','la esperanza':'🤞','el orgullo':'😌','la vergüenza':'😳',
-  'ser':'🔷','estar':'📍','tener':'🤲','hacer':'🔨','ir':'🚶','venir':'👋','poder':'💪','querer':'💭','saber':'🧠','ver':'👀','hablar':'🗣️','comer':'🍽️','beber':'🥤','vivir':'🏡','trabajar':'💼','estudiar':'📚',
-  'hola':'👋','adiós':'👋','buenos días':'🌅','buenas noches':'🌙','por favor':'🙏','gracias':'🙏','de nada':'😊','perdón':'🙇','sí':'✅','no':'❌','quizá':'🤔','ahora':'⏰',
-  'uno':'1️⃣','dos':'2️⃣','tres':'3️⃣','cuatro':'4️⃣','cinco':'5️⃣','seis':'6️⃣','siete':'7️⃣','ocho':'8️⃣','nueve':'9️⃣','diez':'🔟','cien':'💯','mil':'🔢',
-  'rojo':'🔴','azul':'🔵','verde':'🟢','amarillo':'🟡','negro':'⚫','blanco':'⚪','gris':'🩶','naranja':'🟠','morado':'🟣','rosa':'🌸','marrón':'🟤',
-  'el perro':'🐶','el gato':'🐱','el caballo':'🐴','el pájaro':'🐦','el pez':'🐟','la vaca':'🐮','el cerdo':'🐷','la oveja':'🐑','el pollo':'🐔','el ratón':'🐭','el león':'🦁','el oso':'🐻',
-  'el cuerpo':'🧍','la mano':'✋','el pie':'🦶','el ojo':'👁️','la oreja':'👂','la nariz':'👃','la boca':'👄','el dedo':'☝️','la espalda':'🔙','el pelo':'💇','la piel':'🫳','el diente':'🦷','la lengua':'👅',
-  'la escuela':'🏫','el profesor':'🧑‍🏫','el estudiante':'🧑‍🎓','el libro':'📘','el cuaderno':'📓','la lección':'📝','el examen':'🧪','la tarea':'📋','la clase':'🧑‍🏫','la universidad':'🎓','el idioma':'🗣️','la palabra':'🔤',
-  'el dinero':'💶','el precio':'🏷️','la tarjeta':'💳','el mercado':'🛒','la caja':'🧾','el recibo':'🧾','la bolsa':'🛍️','la oferta':'🏷️','la talla':'📏','el cambio':'💱','caro':'💎','barato':'🪙',
-  'el teléfono':'📱','el ordenador':'💻','la pantalla':'🖥️','el teclado':'⌨️','el ratón':'🖱️','internet':'🌐','la aplicación':'📲','el mensaje':'💬','la contraseña':'🔐','la foto':'📷','el video':'🎬','la batería':'🔋'
-};
-const CATEGORY_PICTO = { comida:'🍽️', familia:'👨‍👩‍👧', ciudad:'🏙️', casa:'🏠', ropa:'👕', trabajo:'💼', tiempo:'⏰', viajes:'🧳', salud:'🩺', deporte:'⚽', naturaleza:'🌿', emociones:'💛', verbos:'🔧', expresiones:'💬', numeros:'🔢', colores:'🎨', animales:'🐾', cuerpo:'🖐️', educacion:'📚', compras:'🛒', tecnologia:'📱' };
-function pictoForWord(word) {
-  if (!word) return '✨';
-  return WORD_PICTO[word.es] || CATEGORY_PICTO[word.categoryId] || (state.catById[word.categoryId]?.icon) || '✨';
-}
 const save = () => {
   localStorage.setItem('sg_lang', state.lang);
   localStorage.setItem('sg_done', JSON.stringify([...state.done]));
@@ -144,9 +109,8 @@ function speak(text) {
 }
 
 async function init() {
-  const resp = await fetch(`content.json?v=${CONTENT_VERSION}`);
+  const resp = await fetch('content.json');
   state.content = await resp.json();
-  state.catById = Object.fromEntries(state.content.categories.map(c => [c.id, c]));
   renderAll();
 }
 
@@ -173,13 +137,12 @@ document.querySelectorAll('.tab').forEach(b => b.onclick = () => showTab(b.datas
 
 function renderCourse() {
   const c = state.content;
-  const levelIcons = { A0: '🚀', A1: '🌱', A2: '🏆' };
   const levelsHtml = c.levels.map(lv => {
     const ls = lv.lessonIds.map(id => c.lessons.find(x => x.id === id));
     const doneCount = ls.filter(l => state.done.has(l.id)).length;
     return `<div class="card">
       <div class="row" style="justify-content:space-between">
-        <div><h2 style="margin:0">${levelIcons[lv.id] || '⭐'} ${esc(tr(lv,'titleRu','titleEs'))}</h2>
+        <div><h2 style="margin:0">${esc(tr(lv,'titleRu','titleEs'))}</h2>
         <div class="muted">${esc(tr(lv,'descRu','descEs'))}</div></div>
         <div class="badge">${doneCount}/${ls.length}</div>
       </div>
@@ -192,7 +155,6 @@ function renderCourse() {
     </div>`;
   }).join('');
   $('#tab-course').innerHTML = `
-    <div class="hero">🚀 🌍 🇪🇸 📚 ✨</div>
     <div class="card">
       <div class="row" style="justify-content:space-between">
         <div><h2 style="margin:0">${ui('Ваш прогресс','Tu progreso')}</h2>
@@ -248,11 +210,8 @@ function renderQuestion() {
   const optionsHtml = (ex.options || []).map(o => {
     const w = state.content.words.find(x => x.id === o);
     const label = ex.kind === 'reverse' ? w.es : w.ru;
-    const p = pictoForWord(w);
-    return `<button class="opt" onclick="answer('${o}', this)"><span style="font-size:20px;margin-right:8px">${p}</span>${esc(label)}</button>`;
+    return `<button class="opt" onclick="answer('${o}', this)">${esc(label)}</button>`;
   }).join('');
-  const w = (ex.answerId || ex.wordId) ? state.content.words.find(x => x.id === (ex.answerId || ex.wordId)) : null;
-  const pic = pictoForWord(w);
   const listenBtn = ex.audioEs ? `<button class="btn ghost" onclick="speak(${JSON.stringify(ex.audioEs).replace(/"/g,'&quot;')})">🔊 ${ui('Послушать','Escuchar')}</button>` : '';
   const buildHtml = ex.tokens ? `<div class="row" id="buildRow"><span id="buildText" class="word"></span></div>
     <div class="opts">${ex.tokens.map((t,i) => `<button class="opt" onclick="addToken(${i}, this)">${esc(t)}</button>`).join('')}</div>
@@ -262,7 +221,6 @@ function renderQuestion() {
       <span class="badge">${state.questionIndex + 1} / ${total}</span>
       <span class="badge">❤️ ${state.lives} · 💡 ∞</span>
     </div>
-    <div class="picto">${pic}</div>
     <h2>${esc(ex.promptRu && state.lang === 'ru' ? ex.promptRu : ex.promptEs)}</h2>
     ${listenBtn}
     ${optionsHtml ? `<div class="opts">${optionsHtml}</div>` : ''}
@@ -337,7 +295,6 @@ function renderDictionary() {
     </div>
     <div class="grid" style="margin-top:14px">${words.slice(0,200).map(w => `
       <div class="item" onclick="speak('${esc(w.es).replace(/'/g,"\\'")}')">
-        <div class="picto" style="font-size:34px">${pictoForWord(w)}</div>
         <div class="word" style="font-size:20px">${esc(w.es)}</div>
         <div>${esc(w.ru)}</div><small>${esc(w.categoryId || '')}</small>
       </div>`).join('')}</div>
@@ -347,7 +304,7 @@ function renderDictionary() {
   if (q) {
     const matches = words.filter(w => w.ru.toLowerCase().includes(q) || w.es.toLowerCase().includes(q));
     $('#tab-dictionary .grid').innerHTML = matches.slice(0,200).map(w => `
-      <div class="item" onclick="speak('${w.es.replace(/'/g,"\\'")}')"><div class="picto" style="font-size:34px">${pictoForWord(w)}</div><div class="word" style="font-size:20px">${esc(w.es)}</div><div>${esc(w.ru)}</div></div>`).join('');
+      <div class="item" onclick="speak('${w.es.replace(/'/g,"\\'")}')"><div class="word" style="font-size:20px">${esc(w.es)}</div><div>${esc(w.ru)}</div></div>`).join('');
   }
 }
 
