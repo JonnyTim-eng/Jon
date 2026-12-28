@@ -3,437 +3,582 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Spanish Galaxy — веб-версия</title>
+  <title>Spanish Galaxy</title>
   <style>
-    :root { --bg:#0b1020; --card:#151c33; --muted:#98a3c7; --text:#eef2ff; --accent:#7c9cff; --ok:#2ecc71; --bad:#ff6b6b; }
-    * { box-sizing: border-box; }
-    body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:linear-gradient(180deg,#0b1020,#101a36); color:var(--text); }
-    header { padding:24px 16px 8px; max-width:1100px; margin:0 auto; }
-    h1 { margin:0 0 6px; font-size:32px; }
-    .sub { color:var(--muted); margin:0; }
-    .tabs { display:flex; gap:8px; padding:12px 16px; max-width:1100px; margin:0 auto; flex-wrap:wrap; }
-    .tab { border:1px solid #2a355f; background:#131a31; color:var(--text); padding:10px 14px; border-radius:10px; cursor:pointer; }
-    .tab.active { background:var(--accent); color:#08102a; border-color:var(--accent); font-weight:700; }
-    main { max-width:1100px; margin:0 auto; padding:8px 16px 40px; }
-    .grid { display:grid; grid-template-columns: repeat(auto-fill,minmax(260px,1fr)); gap:14px; }
-    .card { background:rgba(21,28,51,.95); border:1px solid #263056; border-radius:16px; padding:16px; }
-    .muted { color:var(--muted); }
-    .pill { display:inline-block; padding:4px 10px; border-radius:999px; background:#1d2747; color:#c9d5ff; font-size:12px; margin-right:6px; }
-    .btn { background:var(--accent); color:#08102a; border:0; padding:10px 14px; border-radius:10px; cursor:pointer; font-weight:700; }
-    .btn.secondary { background:#243055; color:var(--text); }
-    .btn.ghost { background:transparent; color:var(--text); border:1px solid #34406d; }
-    .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
-    .progress { height:10px; background:#263056; border-radius:999px; overflow:hidden; margin-top:10px; }
-    .bar { height:100%; background:linear-gradient(90deg,#7c9cff,#7ef0c0); width:0%; }
-    .word { font-size:24px; font-weight:800; margin:4px 0; }
-    .options { display:grid; gap:10px; margin-top:14px; }
-    .opt { padding:12px 14px; border-radius:12px; border:1px solid #33406e; background:#182145; color:var(--text); cursor:pointer; text-align:left; }
-    .opt.ok { background:#163525; border-color:var(--ok); }
-    .opt.bad { background:#3a1d24; border-color:var(--bad); }
-    .big { font-size:42px; font-weight:900; letter-spacing:.5px; }
-    .kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; }
-    .kpi .card { text-align:center; }
-    .hidden { display:none !important; }
-    input, select { background:#121a33; color:var(--text); border:1px solid #33406e; border-radius:10px; padding:10px 12px; }
-    .list { display:grid; gap:8px; }
-    .list-item { padding:10px 12px; border:1px solid #2a355f; border-radius:10px; background:#141c36; display:flex; justify-content:space-between; gap:10px; align-items:center; }
-    .hr { height:1px; background:#263056; margin:14px 0; }
-    .small { font-size:13px; }
-    .note { background:#172044; border:1px dashed #44528a; padding:12px 14px; border-radius:12px; color:#d8e2ff; }
-    .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#1e2a52; border:1px solid #44528a; color:#fff; padding:10px 14px; border-radius:10px; box-shadow:0 10px 30px rgba(0,0,0,.35); z-index:50; }
-    .build-area { min-height:48px; padding:10px 12px; border:1px dashed #44528a; border-radius:10px; margin-top:10px; background:#121a33; }
-    .token { padding:8px 10px; border-radius:10px; border:1px solid #33406e; background:#182145; color:var(--text); cursor:pointer; }
-    .token.used { opacity:.45; }
+    :root{
+      --bg:#f7f7f5; --card:#ffffff; --text:#3c3c3c; --muted:#777; --line:#e5e5e5;
+      --green:#58cc02; --green-d:#46a302; --green-l:#d7ffb8;
+      --blue:#1cb0f6; --blue-d:#1899d6; --blue-l:#ddf4ff;
+      --red:#ff4b4b; --red-l:#ffdfe0; --yellow:#ffc800; --yellow-l:#fff4cc;
+      --purple:#ce82ff; --locked:#e5e5e5;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Nunito,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);}
+    .top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:2px solid var(--line);padding:10px 16px;}
+    .top-inner{max-width:980px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+    .brand{font-weight:900;font-size:22px;color:var(--green);letter-spacing:.2px;margin-right:auto}
+    .stat{display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px;color:#777}
+    .stat .v{color:var(--text)} .stat.streak .v{color:#ff9600} .stat.hearts .v{color:var(--red)} .stat.xp .v{color:#d9a800}
+    .flag{font-size:20px}
+    .wrap{max-width:980px;margin:0 auto;padding:18px 16px 40px;display:grid;grid-template-columns:1fr 320px;gap:24px;align-items:start}
+    @media (max-width:860px){.wrap{grid-template-columns:1fr}.side{order:-1}.tabs-side{display:none}.wrap{padding-bottom:90px}}
+    .card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px;}
+    .card h2,.card h3{margin:0 0 8px}
+    .muted{color:var(--muted)} .small{font-size:13px}
+    .unit{margin-bottom:10px}
+    .unit-head{background:var(--green);color:#fff;border-radius:16px;padding:16px 18px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .unit-head.blue{background:var(--blue)} .unit-head.purple{background:var(--purple)}
+    .unit-head h2{margin:0;font-size:22px} .unit-head p{margin:4px 0 0;opacity:.95}
+    .unit-badge{background:rgba(255,255,255,.2);padding:8px 12px;border-radius:12px;font-weight:800;font-size:13px}
+    .path{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 0 24px}
+    .node-wrap{display:flex;flex-direction:column;align-items:center}
+    .node{width:72px;height:72px;border-radius:50%;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;box-shadow:0 6px 0 rgba(0,0,0,.15);transition:transform .06s}
+    .node:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.15)}
+    .node.green{background:var(--green);color:#fff;box-shadow:0 6px 0 var(--green-d)}
+    .node.gold{background:var(--yellow);color:#fff;box-shadow:0 6px 0 #d9a800}
+    .node.locked{background:var(--locked);color:#afafaf;box-shadow:0 6px 0 #cfcfcf;cursor:default}
+    .node.active{outline:4px solid #b8f28b;outline-offset:4px;animation:pulse 1.6s infinite}
+    @keyframes pulse{0%,100%{outline-color:#b8f28b}50%{outline-color:#7ee02a}}
+    .node-label{font-size:12px;font-weight:800;color:var(--muted);text-align:center;margin-top:4px;max-width:130px}
+    .offset-0{transform:translateX(0)} .offset-1{transform:translateX(44px)} .offset-2{transform:translateX(70px)}
+    .offset-3{transform:translateX(44px)} .offset-4{transform:translateX(0)} .offset-5{transform:translateX(-44px)}
+    .offset-6{transform:translateX(-70px)} .offset-7{transform:translateX(-44px)}
+    .side .card{margin-bottom:16px}
+    .goal-row{display:flex;align-items:center;gap:12px}
+    .goal-ring{width:64px;height:64px;border-radius:50%;background:conic-gradient(var(--yellow) calc(var(--p)*1%), #ececec 0);display:flex;align-items:center;justify-content:center;flex:0 0 64px}
+    .goal-ring span{width:48px;height:48px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 18px;border-radius:14px;border:2px solid transparent;font-weight:900;font-size:15px;cursor:pointer;text-transform:uppercase;letter-spacing:.5px}
+    .btn:active{transform:translateY(2px)}
+    .btn-green{background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-d)}
+    .btn-blue{background:var(--blue);color:#fff;box-shadow:0 4px 0 var(--blue-d)}
+    .btn-outline{background:#fff;color:#afafaf;border-color:var(--line);box-shadow:0 4px 0 var(--line)}
+    .btn-ghost{background:#fff;color:var(--blue);border-color:var(--line);box-shadow:0 4px 0 var(--line)}
+    .btn-full{width:100%} .btn[disabled]{opacity:.5;cursor:default;transform:none}
+    .lesson-top{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+    .close-x{background:none;border:0;font-size:28px;color:#afafaf;cursor:pointer;padding:4px 8px;line-height:1}
+    .prog{flex:1;height:16px;background:#e5e5e5;border-radius:999px;overflow:hidden}
+    .prog .bar{height:100%;background:var(--green);border-radius:999px;transition:width .25s;width:0}
+    .heart-count{font-weight:900;color:var(--red);font-size:17px}
+    .q-title{font-size:28px;font-weight:900;margin:6px 0 8px;line-height:1.25}
+    .q-sub{color:var(--muted);font-weight:700;margin-bottom:18px}
+    .prompt-bubble{display:inline-block;background:var(--blue-l);border:2px solid #bfe7fb;color:#1c6f9a;padding:10px 14px;border-radius:14px;font-weight:800;margin-bottom:10px;font-size:20px}
+    .options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+    @media (max-width:620px){.options{grid-template-columns:1fr}.q-title{font-size:24px}}
+    .opt{background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;padding:16px;cursor:pointer;font-size:18px;font-weight:700;color:var(--text);text-align:left;min-height:64px}
+    .opt:hover{background:#fafafa}
+    .opt.selected{border-color:#84d8ff;background:var(--blue-l);color:#1899d6}
+    .opt.correct{border-color:#7fd82a;background:var(--green-l);color:#3a8a00}
+    .opt.wrong{border-color:#ff9a9a;background:var(--red-l);color:#d63b3b}
+    .opt .sub{display:block;font-size:13px;color:var(--muted);font-weight:700;margin-top:4px}
+    .opt.selected .sub,.opt.correct .sub,.opt.wrong .sub{color:inherit;opacity:.8}
+    .build-area{min-height:64px;border-bottom:2px solid var(--line);padding:10px 4px;display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px;align-items:flex-start}
+    .chip{background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;padding:10px 14px;font-weight:800;font-size:17px;cursor:pointer;color:var(--text)}
+    .chip.used{color:transparent;background:#e5e5e5;border-color:#e5e5e5;cursor:default;user-select:none;box-shadow:none}
+    .chip-answer{background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;padding:10px 14px;font-weight:800;font-size:17px;cursor:pointer}
+    .tokens{display:flex;flex-wrap:wrap;gap:8px}
+    .footer{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid var(--line);padding:16px;z-index:30}
+    .footer-inner{max-width:980px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .footer.correct{background:var(--green-l);border-color:#b8f28b}
+    .footer.wrong{background:var(--red-l);border-color:#ffc1c1}
+    .fb-title{font-size:24px;font-weight:900;margin:0}
+    .footer.correct .fb-title{color:#3a8a00} .footer.wrong .fb-title{color:#d63b3b}
+    .fb-text{margin:4px 0 0;color:#555;font-weight:700}
+    .spacer{height:120px}
+    .hidden{display:none !important}
+    .result{text-align:center;padding:30px 10px}
+    .result-ill{font-size:90px;line-height:1;margin:10px 0}
+    .result h2{font-size:34px;color:#d9a800;margin:10px 0}
+    .stats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:22px 0}
+    .stat-box{min-width:140px;border-radius:16px;overflow:hidden;border:2px solid var(--line);background:#fff}
+    .stat-box .head{padding:6px 10px;font-weight:900;font-size:13px;color:#fff;text-transform:uppercase}
+    .stat-box.yellow .head{background:var(--yellow)} .stat-box.blue .head{background:var(--blue)} .stat-box.green .head{background:var(--green)}
+    .stat-box .val{padding:14px 10px;font-size:22px;font-weight:900}
+    .stat-box.yellow .val{color:#d9a800} .stat-box.blue .val{color:var(--blue)} .stat-box.green .val{color:var(--green)}
+    .word-pill{background:#f7f7f7;border:2px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:800;display:inline-block;margin:4px}
+    .word-pill .tr{display:block;font-size:12px;color:var(--muted);font-weight:700}
+    .dict-item{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:2px solid var(--line)}
+    .dict-item:last-child{border-bottom:0}
+    .dict-es{font-weight:900;font-size:18px} .dict-ru{color:var(--muted);font-weight:700} .dict-tr{color:#1c6f9a;font-weight:800;font-size:13px}
+    .search{width:100%;padding:14px 16px;border:2px solid var(--line);border-radius:14px;font-size:16px;font-family:inherit;font-weight:700}
+    .tabs-side{display:flex;flex-direction:column;gap:8px}
+    .nav-btn{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;border:2px solid transparent;background:transparent;font-weight:800;font-size:16px;color:#777;cursor:pointer;text-align:left}
+    .nav-btn.active{background:var(--blue-l);border-color:#84d8ff;color:#1899d6}
+    .nav-ico{font-size:22px;width:28px;text-align:center}
+    .mobile-nav{display:none;position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid var(--line);padding:8px 10px;z-index:40}
+    .mobile-nav-inner{display:flex;justify-content:space-around;max-width:520px;margin:0 auto}
+    .mnav{background:none;border:0;font-size:24px;padding:8px 10px;cursor:pointer;border-radius:12px}
+    .mnav.active{background:var(--blue-l)}
+    @media (max-width:860px){.mobile-nav{display:block}}
+    .profile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:12px}
+    .pstat{border:2px solid var(--line);border-radius:16px;padding:16px;display:flex;gap:12px;align-items:center}
+    .pstat .ico{font-size:28px} .pstat .n{font-size:22px;font-weight:900} .pstat .l{color:var(--muted);font-weight:700;font-size:13px}
+    .note{padding:14px;background:#f7f7f7;border:2px solid var(--line);border-radius:12px;color:var(--muted);font-weight:700}
+    .modal-back{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}
+    .modal{background:#fff;border-radius:20px;padding:24px;max-width:420px;width:100%;text-align:center;border:2px solid var(--line)}
+    .modal h2{margin:8px 0} .modal .big{font-size:64px}
   </style>
 </head>
 <body>
-  <header>
-    <h1>Spanish Galaxy <span class="pill">веб-версия</span></h1>
-    <p class="sub">Курс испанского A0–A2 · словарь · грамматика · упражнения. Бесконечные жизни и подсказки.</p>
-  </header>
-
-  <div class="tabs">
-    <button class="tab active" data-tab="course" onclick="showTab('course')">Курс</button>
-    <button class="tab" data-tab="dictionary" onclick="showTab('dictionary')">Словарь</button>
-    <button class="tab" data-tab="profile" onclick="showTab('profile')">Профиль</button>
-    <button class="tab" data-tab="certificate" onclick="showTab('certificate')">Сертификат</button>
-    <button class="tab" data-tab="premium" onclick="showTab('premium')">Premium</button>
+  <div class="top" id="topbar">
+    <div class="top-inner">
+      <div class="brand">Spanish Galaxy</div>
+      <div class="stat streak"><span class="flag">🔥</span><span class="v" id="s-streak">0</span></div>
+      <div class="stat xp"><span class="flag">⚡</span><span class="v" id="s-xp">0</span></div>
+      <div class="stat hearts"><span class="flag">❤️</span><span class="v" id="s-hearts">5</span></div>
+      <button class="btn btn-ghost" style="padding:8px 12px;font-size:13px" onclick="toggleLang()" id="lang-btn">RU</button>
+    </div>
   </div>
 
-  <main>
-    <section id="tab-course"></section>
-    <section id="tab-dictionary" class="hidden"></section>
-    <section id="tab-profile" class="hidden"></section>
-    <section id="tab-certificate" class="hidden"></section>
-    <section id="tab-premium" class="hidden"></section>
-  </main>
+  <div class="wrap" id="main-wrap">
+    <div id="main"></div>
+    <div class="side" id="side">
+      <div class="card tabs-side">
+        <button class="nav-btn active" data-nav="course" onclick="go('course')"><span class="nav-ico">🏠</span><span data-i18n="nav_course">Учиться</span></button>
+        <button class="nav-btn" data-nav="dictionary" onclick="go('dictionary')"><span class="nav-ico">📖</span><span data-i18n="nav_dict">Словарь</span></button>
+        <button class="nav-btn" data-nav="profile" onclick="go('profile')"><span class="nav-ico">👤</span><span data-i18n="nav_profile">Профиль</span></button>
+      </div>
+      <div class="card">
+        <h3 data-i18n="daily_goal">Дневная цель</h3>
+        <div class="goal-row">
+          <div class="goal-ring" id="goal-ring" style="--p:0"><span>⚡</span></div>
+          <div>
+            <div style="font-weight:900;font-size:18px"><span id="goal-now">0</span> / <span id="goal-max">20</span> XP</div>
+            <div class="muted small" id="goal-msg">Начни урок!</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="course_box">Курс</h3>
+        <div style="display:flex;gap:12px;align-items:center">
+          <div style="font-size:42px">🇪🇸</div>
+          <div>
+            <div style="font-weight:900">Испанский</div>
+            <div class="muted small" data-i18n="course_sub">для русскоговорящих · A0–A2</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-  <div id="toast" class="toast hidden"></div>
+  <div class="mobile-nav" id="mobile-nav">
+    <div class="mobile-nav-inner">
+      <button class="mnav active" data-nav="course" onclick="go('course')">🏠</button>
+      <button class="mnav" data-nav="dictionary" onclick="go('dictionary')">📖</button>
+      <button class="mnav" data-nav="profile" onclick="go('profile')">👤</button>
+    </div>
+  </div>
+
+  <div id="footer" class="footer hidden">
+    <div class="footer-inner">
+      <div id="fb-left"></div>
+      <div id="fb-right"></div>
+    </div>
+  </div>
+  <div id="modal-root"></div>
 
 <script>
-const state = {
-  content: null,
-  lang: localStorage.getItem('sg_lang') || 'ru',
-  done: new Set(JSON.parse(localStorage.getItem('sg_done') || '[]')),
-  premium: localStorage.getItem('sg_premium') === '1',
-  currentLesson: null,
-  questionIndex: 0,
-  answersCorrect: 0,
-  dictQuery: '',
-  dictCat: '',
+const I18N = {
+  ru: {nav_course:"Учиться",nav_dict:"Словарь",nav_profile:"Профиль",daily_goal:"Дневная цель",course_box:"Курс",course_sub:"для русскоговорящих · A0–A2",
+       start:"НАЧАТЬ",continue:"ПРОДОЛЖИТЬ",check:"ПРОВЕРИТЬ",got_it:"ПОНЯТНО",
+       correct:"Отлично!",wrong:"Правильный ответ:",lesson:"Урок",words:"Слова урока",
+       pick_translation:"Выбери правильный перевод",pick_es:"Выбери по-испански",build:"Составь фразу",grammar:"Грамматика",reads:"Читается:",
+       result:"Урок пройден!",xp_earned:"XP заработано",accuracy:"Точность",
+       profile:"Профиль",total_xp:"Всего XP",lessons_done:"Уроков пройдено",streak_days:"Дней подряд",
+       dictionary:"Словарь",search:"Найти слово...",all:"Все категории",daily_done:"Цель выполнена!",daily_go:"Начни урок!",
+       locked:"Сначала пройди предыдущий урок.",no_hearts:"Закончились жизни",no_hearts_msg:"Ошибка стоит 1 сердце. Восстанови жизни и продолжай.",
+       refill:"ВОССТАНОВИТЬ",back_course:"К КУРСУ",unit:"Раздел",practice:"Повторить",select:"Выбери ответ",hearts_full:"Жизни уже полные!"},
+  es: {nav_course:"Aprender",nav_dict:"Diccionario",nav_profile:"Perfil",daily_goal:"Meta diaria",course_box:"Curso",course_sub:"para rusohablantes · A0–A2",
+       start:"EMPEZAR",continue:"CONTINUAR",check:"COMPROBAR",got_it:"ENTENDIDO",
+       correct:"¡Excelente!",wrong:"Respuesta correcta:",lesson:"Lección",words:"Palabras de la lección",
+       pick_translation:"Elige la traducción correcta",pick_es:"Elige en español",build:"Forma la frase",grammar:"Gramática",reads:"Se lee:",
+       result:"¡Lección completada!",xp_earned:"XP ganado",accuracy:"Precisión",
+       profile:"Perfil",total_xp:"XP total",lessons_done:"Lecciones completadas",streak_days:"Días seguidos",
+       dictionary:"Diccionario",search:"Buscar palabra...",all:"Todas las categorías",daily_done:"¡Meta cumplida!",daily_go:"¡Empieza una lección!",
+       locked:"Completa la lección anterior primero.",no_hearts:"Sin vidas",no_hearts_msg:"Cada error cuesta 1 vida. Recupera vidas y sigue.",
+       refill:"RECUPERAR",back_course:"AL CURSO",unit:"Unidad",practice:"Repetir",select:"Elige una respuesta",hearts_full:"¡Las vidas ya están completas!"}
 };
+const state = {
+  content:null, lang: localStorage.getItem('sg_lang') || 'ru',
+  done: new Set(JSON.parse(localStorage.getItem('sg_done')||'[]')),
+  xp: parseInt(localStorage.getItem('sg_xp')||'0',10),
+  streak: parseInt(localStorage.getItem('sg_streak')||'0',10),
+  lastDay: localStorage.getItem('sg_lastDay')||'',
+  dailyXp: parseInt(localStorage.getItem('sg_dailyXp')||'0',10),
+  dailyGoal: 20,
+  hearts: parseInt(localStorage.getItem('sg_hearts')||'5',10),
+  view:'course', lesson:null, qIndex:0, correct:0, answered:false, selected:null, built:[],
+  dictQ:'', dictCat:''
+};
+const t = (k)=> (I18N[state.lang]&&I18N[state.lang][k]) || I18N.ru[k] || k;
+const $ = (s)=>document.querySelector(s);
+const esc = (s)=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function tr(obj,ru,es){ return state.lang==='es' ? (obj[es]||obj[ru]) : (obj[ru]||obj[es]); }
+function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function dayDiff(a,b){ if(!a||!b) return 999; const da=new Date(a+'T00:00:00'), db=new Date(b+'T00:00:00'); return Math.round((db-da)/86400000); }
+function ensureDay(){ const td=todayStr(); if(state.lastDay!==td){ const diff=dayDiff(state.lastDay,td); if(state.lastDay && diff>1) state.streak=0; state.dailyXp=0; state.lastDay=td; save(); } }
+function touchStreak(){ const td=todayStr(); const diff=dayDiff(state.lastDay,td); if(!state.lastDay) state.streak=Math.max(1,state.streak||1); else if(diff===0){ if(!state.streak) state.streak=1; } else if(diff===1){ state.streak=(state.streak||0)+1; } else if(diff>1){ state.streak=1; } state.lastDay=td; save(); }
+function save(){ localStorage.setItem('sg_lang',state.lang); localStorage.setItem('sg_done',JSON.stringify([...state.done])); localStorage.setItem('sg_xp',String(state.xp)); localStorage.setItem('sg_streak',String(state.streak)); localStorage.setItem('sg_lastDay',state.lastDay||''); localStorage.setItem('sg_dailyXp',String(state.dailyXp)); localStorage.setItem('sg_hearts',String(state.hearts)); }
+function addXp(n){ state.xp+=n; state.dailyXp+=n; touchStreak(); save(); renderTop(); }
+function renderTop(){ $('#s-streak').textContent=state.streak; $('#s-xp').textContent=state.xp; $('#s-hearts').textContent=state.hearts; $('#lang-btn').textContent=state.lang.toUpperCase(); const p=Math.min(100, Math.round(state.dailyXp/state.dailyGoal*100)); $('#goal-ring').style.setProperty('--p',p); $('#goal-now').textContent=Math.min(state.dailyXp,state.dailyGoal); $('#goal-max').textContent=state.dailyGoal; $('#goal-msg').textContent = state.dailyXp>=state.dailyGoal ? t('daily_done') : t('daily_go'); }
+function toggleLang(){ state.lang = state.lang==='ru'?'es':'ru'; save(); applyI18n(); go(state.view,true); }
+function applyI18n(){ document.querySelectorAll('[data-i18n]').forEach(el=>{ el.textContent=t(el.dataset.i18n); }); }
+function showModal(html){ $('#modal-root').innerHTML = `<div class="modal-back" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`; }
+function closeModal(){ $('#modal-root').innerHTML=''; }
 
-const $ = (s) => document.querySelector(s);
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ui = (ru, es) => state.lang === 'ru' ? ru : es;
-const tr = (obj, ruKey, esKey) => (state.lang === 'ru' ? (obj[ruKey] || obj[esKey]) : (obj[esKey] || obj[ruKey]));
-function save() {
-  localStorage.setItem('sg_lang', state.lang);
-  localStorage.setItem('sg_done', JSON.stringify([...state.done]));
-  localStorage.setItem('sg_premium', state.premium ? '1' : '0');
-}
-function toast(msg) {
-  const t = $('#toast'); t.textContent = msg; t.classList.remove('hidden');
-  clearTimeout(toast._tm); toast._tm = setTimeout(() => t.classList.add('hidden'), 1800);
-}
+function go(view){ state.view=view; document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('active', b.dataset.nav===view)); $('#footer').classList.add('hidden'); $('#footer').className='footer hidden'; $('#main-wrap').classList.remove('hidden'); $('#side').classList.remove('hidden'); $('#mobile-nav').classList.remove('hidden'); $('#topbar').classList.remove('hidden'); applyI18n(); renderTop(); if(view==='course') renderCourse(); else if(view==='dictionary') renderDictionary(); else if(view==='profile') renderProfile(); window.scrollTo({top:0}); }
 
-async function init() {
-  const resp = await fetch('content.json');
-  state.content = await resp.json();
-  renderAll();
-}
-function totalLessons() { return state.content.lessons.length; }
-function progressPct() { return Math.round(state.done.size / Math.max(1,totalLessons()) * 100); }
-function renderAll() { showTab('course'); }
-function showTab(name) {
-  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
-  ['course','dictionary','profile','certificate','premium'].forEach(n => {
-    const el = document.getElementById('tab-' + n);
-    if (el) el.classList.toggle('hidden', n !== name);
-  });
-  if (name === 'course') renderCourse();
-  if (name === 'dictionary') renderDictionary();
-  if (name === 'profile') renderProfile();
-  if (name === 'certificate') renderCertificate();
-  if (name === 'premium') renderPremium();
-}
+function lessonById(id){ return state.content.lessons.find(l=>l.id===id); }
+function wordById(id){ return state.content.words.find(w=>w.id===id); }
+function isUnlocked(lessonId){ const all=state.content.levels.flatMap(l=>l.lessonIds); const idx=all.indexOf(lessonId); if(idx<=0) return true; return state.done.has(all[idx-1]); }
+function activeLessonId(){ const all=state.content.levels.flatMap(l=>l.lessonIds); return all.find(id=>!state.done.has(id)) || all[all.length-1]; }
 
-function renderCourse() {
+function renderCourse(){
+  const active = activeLessonId();
   const levels = state.content.levels;
-  const lessonsById = Object.fromEntries(state.content.lessons.map(l => [l.id, l]));
-  const cards = levels.map(level => {
-    const lessonCards = level.lessonIds.map(id => lessonsById[id]).filter(Boolean).map(l => {
+  const colors = ['','blue','purple'];
+  const html = levels.map((level,li)=>{
+    const lessons = level.lessonIds.map(id=>lessonById(id)).filter(Boolean);
+    const doneCount = lessons.filter(l=>state.done.has(l.id)).length;
+    const nodes = lessons.map((l,i)=>{
       const done = state.done.has(l.id);
-      return `<div class="list-item">
-        <div>
-          <div><strong>${esc(tr(l,'titleRu','titleEs'))}</strong></div>
-          <div class="muted small">${esc(tr(level,'titleRu','titleEs'))} · ${l.exerciseIds.length} ${ui('упр.','ej.')}</div>
-        </div>
-        <div class="row">
-          ${done ? '<span class="pill">✓</span>' : ''}
-          <button class="btn secondary" onclick="openLesson('${l.id}')">${ui('Открыть','Abrir')}</button>
-        </div>
+      const unlocked = isUnlocked(l.id);
+      const isActive = l.id===active && !done;
+      const off = `offset-${i%8}`;
+      const cls = done ? 'gold' : (unlocked ? 'green' : 'locked');
+      const act = isActive ? 'active' : '';
+      const icon = done ? '★' : (unlocked ? '★' : '🔒');
+      const label = esc(tr(l,'titleRu','titleEs'));
+      return `<div class="node-wrap ${off}">
+        <button class="node ${cls} ${act}" onclick="openLesson('${l.id}')" ${!unlocked?'aria-disabled="true"':''}>${icon}</button>
+        <div class="node-label">${label}</div>
       </div>`;
     }).join('');
-    return `<div class="card">
-      <div class="row" style="justify-content:space-between;align-items:flex-start">
+    return `<section class="unit">
+      <div class="unit-head ${colors[li]||''}">
         <div>
-          <div class="pill">${esc(level.id)}</div>
-          <h2 style="margin:8px 0 4px">${esc(tr(level,'titleRu','titleEs'))}</h2>
-          <div class="muted">${esc(tr(level,'descriptionRu','descriptionEs'))}</div>
+          <div style="opacity:.9;font-weight:800;font-size:13px;text-transform:uppercase">${t('unit')} ${li+1} · ${esc(level.id)}</div>
+          <h2>${esc(tr(level,'titleRu','titleEs'))}</h2>
+          <p>${esc(tr(level,'descriptionRu','descriptionEs') || tr(level,'descRu','descEs'))}</p>
         </div>
+        <div class="unit-badge">${doneCount}/${lessons.length}</div>
       </div>
-      <div class="list" style="margin-top:12px">${lessonCards}</div>
-    </div>`;
+      <div class="path">${nodes}</div>
+    </section>`;
   }).join('');
-
-  $('#tab-course').innerHTML = `
-    <div class="card">
-      <div class="row" style="justify-content:space-between">
-        <div>
-          <h2 style="margin:0">${ui('Твой прогресс','Tu progreso')}</h2>
-          <div class="muted">${state.done.size} / ${totalLessons()} · ${progressPct()}%</div>
-        </div>
-        <div class="row">
-          <span class="pill">❤️ ∞ ${ui('жизни','vidas')}</span>
-          <span class="pill">💡 ∞ ${ui('подсказки','pistas')}</span>
-          <select onchange="state.lang=this.value; save(); renderAll();">
-            <option value="ru" ${state.lang==='ru'?'selected':''}>RU</option>
-            <option value="es" ${state.lang==='es'?'selected':''}>ES</option>
-          </select>
-        </div>
-      </div>
-      <div class="progress"><div class="bar" style="width:${progressPct()}%"></div></div>
-      <div class="note small" style="margin-top:12px">${ui('Повседневная версия: бытовые темы, грамматика и транскрипция.','Versión diaria: temas cotidianos, gramática y transcripción.')}</div>
-    </div>
-    <div class="grid" style="margin-top:14px">${cards}</div>`;
+  $('#main').innerHTML = html;
 }
-
-function openLesson(id) {
-  const l = state.content.lessons.find(x => x.id === id);
-  if (!l) return;
-  state.currentLesson = l;
-  state.questionIndex = 0;
-  state.answersCorrect = 0;
+function openLesson(id){
+  const l = lessonById(id);
+  if(!l) return;
+  if(!isUnlocked(l.id)){ showModal(`<div class="big">🔒</div><h2>${t('locked')}</h2><button class="btn btn-green btn-full" style="margin-top:14px" onclick="closeModal()">${t('got_it')}</button>`); return; }
+  if(state.hearts <= 0){ showHeartsModal(); return; }
+  state.lesson = l;
   renderLessonIntro();
 }
+function showHeartsModal(){
+  showModal(`<div class="big">💔</div><h2>${t('no_hearts')}</h2><p class="muted" style="font-weight:700">${t('no_hearts_msg')}</p>
+    <button class="btn btn-green btn-full" style="margin-top:10px" onclick="refillHearts()">${t('refill')}</button>
+    <button class="btn btn-ghost btn-full" style="margin-top:10px" onclick="closeModal()">${t('got_it')}</button>`);
+}
+function refillHearts(){ state.hearts=5; save(); renderTop(); closeModal(); go('course'); }
 
-function renderLessonIntro() {
-  const l = state.currentLesson;
-  const words = (l.wordIds||[]).map(id => state.content.words.find(w=>w.id===id)).filter(Boolean);  const wordChips = words.map(w => `<span class="token" title="${esc(w.tr||'')}">${esc(w.es)} <span class="muted small">[${esc(w.tr||'')}]</span></span>`).join(' ');
-  $('#tab-course').innerHTML = `
+function renderLessonIntro(){
+  const l = state.lesson;
+  const words = (l.wordIds||[]).map(wordById).filter(Boolean);
+  const wordsHtml = words.length ? words.map(w=>`<span class="word-pill">${esc(w.es)}<span class="tr">[${esc(w.tr||'')}] — ${esc(w.ru)}</span></span>`).join('') : `<span class="muted">${t('grammar')}</span>`;
+  $('#main').innerHTML = `
     <div class="card">
-      <button class="btn ghost" onclick="renderCourse()">← ${ui('Назад к курсу','Volver')}</button>
-      <div class="pill" style="margin-left:8px">${esc(l.levelId)}</div>
-      <h2 style="margin:10px 0 6px">${esc(tr(l,'titleRu','titleEs'))}</h2>
-      <div class="note">${esc(tr(l,'theoryRu','theoryEs'))}</div>
-      <div style="margin-top:12px"><span class="muted">${ui('Формула/пример','Fórmula/ejemplo')}:</span> <strong>${esc(l.formula||'')}</strong></div>
-      <div class="hr"></div>
-      <div class="muted small" style="margin-bottom:8px">${ui('Слова урока:','Palabras de la lección:')}</div>
-      <div class="row">${wordChips || `<span class="muted">${ui('Грамматический урок','Lección de gramática')}</span>`}</div>
-      <div class="row" style="margin-top:16px">
-        <button class="btn" onclick="startExercises()">${ui('Начать упражнения','Empezar ejercicios')}</button>
-        <span class="muted small">${l.exerciseIds.length} ${ui('упражнений','ejercicios')} · ${ui('ошибки не отнимают жизни','los errores no quitan vidas')}</span>
-      </div>
+      <button class="btn btn-ghost" onclick="go('course')" style="margin-bottom:12px">← ${t('back_course')}</button>
+      <div style="margin-top:6px;color:var(--green);font-weight:900;text-transform:uppercase;font-size:13px">${esc(l.levelId)} · ${t('lesson')}</div>
+      <h2 style="font-size:30px;margin:6px 0 10px">${esc(tr(l,'titleRu','titleEs'))}</h2>
+      <div class="note" style="margin:12px 0">${esc(tr(l,'theoryRu','theoryEs'))}</div>
+      <div style="margin:10px 0"><span class="muted" style="font-weight:800">${t('reads').replace(':','')}</span></div>
+      <div style="margin:8px 0 14px"><strong>${esc(l.formula||'')}</strong></div>
+      <div class="muted small" style="font-weight:800;margin-bottom:8px">${t('words')}</div>
+      <div>${wordsHtml}</div>
+      <button class="btn btn-green btn-full" style="margin-top:20px" onclick="startLesson()">${state.done.has(l.id)?t('practice').toUpperCase():t('start')}</button>
     </div>`;
 }
-
-function startExercises() { renderQuestion(); }
-function currentExercise() {
-  const l = state.currentLesson;
-  return state.content.exercises.find(x => x.id === l.exerciseIds[state.questionIndex]);
+function startLesson(){
+  if(state.hearts<=0){ showHeartsModal(); return; }
+  state.qIndex=0; state.correct=0; state.answered=false; state.selected=null; state.built=[];
+  renderQuestion();
 }
+function currentQ(){ const l=state.lesson; return state.content.exercises.find(x=>x.id===l.exerciseIds[state.qIndex]); }
+function qPrompt(ex){ return state.lang==='es' ? (ex.promptEs||ex.promptRu) : (ex.promptRu||ex.promptEs); }
 
-function renderQuestion() {
-  const ex = currentExercise();
-  if (!ex) return finishLesson();
-  const l = state.currentLesson;
-  const total = l.exerciseIds.length;
-  const word = (ex.wordId || ex.answerId) ? state.content.words.find(x => x.id === (ex.wordId || ex.answerId)) : null;
+function renderQuestion(){
+  const ex = currentQ();
+  if(!ex) return finishLesson();
+  const total = state.lesson.exerciseIds.length;
+  const progress = Math.round((state.qIndex)/total*100);
+  const word = (ex.wordId || ex.answerId) ? wordById(ex.wordId || ex.answerId) : null;
   const pron = word && word.tr ? word.tr : '';
-  const prompt = (state.lang === 'ru' ? (ex.promptRu || ex.promptEs) : (ex.promptEs || ex.promptRu));
 
+  let title = t('pick_translation');
+  if(ex.kind==='reverse') title = t('pick_es');
+  if(ex.kind==='build') title = t('build');
+  if(ex.kind==='grammar') title = t('grammar');
+  let sub = qPrompt(ex);
   let body = '';
-  if (ex.kind === 'build') {
+
+  if(ex.kind==='build'){
+    const tokens = ex.tokens || [];
     body = `
-      <div class="muted small">${ui('Собери фразу из слов','Ordena la frase')}</div>
-      <div id="build-answer" class="build-area"></div>
-      <div class="row" style="margin-top:10px" id="build-tokens">
-        ${(ex.tokens||[]).map((t,i)=>`<button class="token" data-i="${i}" onclick="pickToken(this)">${esc(t)}</button>`).join('')}
-      </div>
-      <div class="row" style="margin-top:12px">
-        <button class="btn" onclick="checkBuild()">${ui('Проверить','Comprobar')}</button>
-        <button class="btn ghost" onclick="resetBuild()">${ui('Сбросить','Reiniciar')}</button>
+      <div class="prompt-bubble">${esc(sub)}</div>
+      <div class="build-area" id="build-area"></div>
+      <div class="tokens" id="tokens">
+        ${tokens.map((tok,i)=>`<button class="chip" id="tok-${i}" onclick="pickToken(${i}, ${JSON.stringify(tok).replace(/"/g,'&quot;')})">${esc(tok)}</button>`).join('')}
       </div>`;
-  } else if (ex.kind === 'grammar') {
+  } else if(ex.kind==='grammar'){
+    const opts = ex.optionsText || [];
     body = `
-      <div class="muted small">${ui('Грамматика: выбери правильный ответ','Gramática: elige la respuesta')}</div>
+      <div class="prompt-bubble">${esc(sub)}</div>
+      <div class="options" style="grid-template-columns:1fr">
+        ${opts.map((o,i)=>`<button class="opt" id="opt-${i}" onclick="selectOpt(${i})"><div>${esc(o)}</div></button>`).join('')}
+      </div>`;
+  } else {
+    const opts = ex.options || [];
+    const promptWord = word ? (ex.kind==='choose' ? word.es : word.ru) : sub;
+    const promptTr = (ex.kind==='choose' && word && word.tr) ? `[${word.tr}]` : '';
+    body = `
+      <div class="prompt-bubble">${esc(promptWord)} ${promptTr?`<span style="opacity:.8;font-size:14px">${esc(promptTr)}</span>`:''}</div>
       <div class="options">
-        ${(ex.optionsText||[]).map(t=>`<button class="opt" onclick="answerText(${JSON.stringify(t).replace(/"/g,'&quot;')}, this)">${esc(t)}</button>`).join('')}
+        ${opts.map((oid,i)=>{ const w=wordById(oid); if(!w) return ''; const label = ex.kind==='reverse' ? w.es : w.ru; const subl = ex.kind==='reverse' ? `[${esc(w.tr||'')}] — ${esc(w.ru)}` : `${esc(w.es)}${w.tr?` · [${esc(w.tr)}]`:''}`; return `<button class="opt" id="opt-${i}" onclick="selectOpt(${i})"><div>${esc(label)}</div><span class="sub">${subl}</span></button>`; }).join('')}
       </div>`;
-  } else {
-    const opts = (ex.options||[]).map(oid => {
-      const w = state.content.words.find(x=>x.id===oid);
-      if (!w) return '';
-      const label = ex.kind === 'reverse' ? w.es : w.ru;
-      const sub = (ex.kind === 'reverse' && w.tr) ? `<div class="muted small">[${esc(w.tr)}]</div>` : (ex.kind === 'choose' && w.tr ? `<div class="muted small">${esc(w.es)} · [${esc(w.tr)}]</div>` : '');
-      return `<button class="opt" onclick="answerWord('${oid}', this)"><div><strong>${esc(label)}</strong></div>${sub}</button>`;
-    }).join('');
-    body = `<div class="options">${opts}</div>`;
   }
 
-  $('#tab-course').innerHTML = `
-    <div class="card">
-      <div class="row" style="justify-content:space-between">
-        <button class="btn ghost" onclick="renderLessonIntro()">← ${ui('Урок','Lección')}</button>
-        <div class="row">
-          <span class="pill">${state.questionIndex + 1} / ${total}</span>
-          <span class="pill">❤️ ∞</span>
-          <span class="pill">💡 ∞</span>
-        </div>
+  $('#side').classList.add('hidden');
+  $('#mobile-nav').classList.add('hidden');
+  $('#main').innerHTML = `
+    <div>
+      <div class="lesson-top">
+        <button class="close-x" onclick="confirmQuit()">✕</button>
+        <div class="prog"><div class="bar" style="width:${progress}%"></div></div>
+        <div class="heart-count">❤️ ${state.hearts}</div>
       </div>
-      <div style="margin-top:12px" class="muted small">${esc(tr(l,'titleRu','titleEs'))}</div>
-      <h2 style="margin:6px 0 8px">${esc(prompt)}</h2>
-      ${word ? `<div class="row" style="margin:6px 0 8px">
-          ${pron ? `<span class="muted">${ui('Читается:','Se lee:')} <strong>${esc(pron)}</strong></span>` : ''}
-        </div>` : ''}
-      ${body}
-      <div id="q-feedback" class="small muted" style="margin-top:12px"></div>
+      <div class="card">
+        <div class="q-sub">${esc(title)}</div>
+        <div class="q-title">${esc(ex.kind==='build' || ex.kind==='grammar' ? title : (ex.kind==='reverse'?t('pick_es'):t('pick_translation')))}</div>
+        <div class="muted small" style="margin-bottom:8px;font-weight:700">${esc(sub)}</div>
+        ${body}
+      </div>
+      <div class="spacer"></div>
+    </div>`;
+
+  const footer = $('#footer');
+  footer.className = 'footer';
+  footer.classList.remove('hidden','correct','wrong');
+  $('#fb-left').innerHTML = `<div class="muted" style="font-weight:800">${t('select')}</div>`;
+  $('#fb-right').innerHTML = `<button class="btn btn-outline" id="check-btn" onclick="checkAnswer()" disabled>${t('check')}</button>`;
+  state.answered=false; state.selected=null; state.built=[];
+}
+
+function confirmQuit(){ go('course'); }
+
+function selectOpt(i){
+  if(state.answered) return;
+  state.selected = i;
+  document.querySelectorAll('.opt').forEach(el=>el.classList.remove('selected'));
+  const el = document.getElementById('opt-'+i);
+  if(el) el.classList.add('selected');
+  const btn = document.getElementById('check-btn');
+  if(btn){ btn.disabled=false; btn.className='btn btn-green'; }
+}
+
+function pickToken(i, tok){
+  if(state.answered) return;
+  const chip = document.getElementById('tok-'+i);
+  if(!chip || chip.classList.contains('used')) return;
+  chip.classList.add('used');
+  state.built.push({i,tok});
+  renderBuilt();
+  const btn = document.getElementById('check-btn');
+  if(btn){ btn.disabled = state.built.length===0; btn.className = state.built.length? 'btn btn-green':'btn btn-outline'; }
+}
+function unpickToken(pos){
+  if(state.answered) return;
+  const item = state.built[pos];
+  if(!item) return;
+  state.built.splice(pos,1);
+  const chip = document.getElementById('tok-'+item.i);
+  if(chip) chip.classList.remove('used');
+  renderBuilt();
+  const btn = document.getElementById('check-btn');
+  if(btn){ btn.disabled = state.built.length===0; btn.className = state.built.length? 'btn btn-green':'btn btn-outline'; }
+}
+function renderBuilt(){
+  const area = document.getElementById('build-area');
+  if(!area) return;
+  area.innerHTML = state.built.map((b,pos)=>`<button class="chip-answer" onclick="unpickToken(${pos})">${esc(b.tok)}</button>`).join('');
+}
+
+function checkAnswer(){
+  if(state.answered) return;
+  const ex = currentQ();
+  let ok=false, correctText='';
+  if(ex.kind==='build'){
+    if(state.built.length===0) return;
+    const ans = state.built.map(b=>b.tok).join(' ').trim().replace(/\s+/g,' ');
+    ok = ans === (ex.answer||'').trim().replace(/\s+/g,' ');
+    correctText = ex.answer || '';
+  } else if(ex.kind==='grammar'){
+    if(state.selected===null) return;
+    const opts = ex.optionsText||[];
+    ok = opts[state.selected] === ex.answerText;
+    correctText = ex.answerText || '';
+  } else {
+    if(state.selected===null) return;
+    const opts = ex.options||[];
+    ok = opts[state.selected] === ex.answerId;
+    const cw = wordById(ex.answerId);
+    correctText = cw ? (ex.kind==='reverse' ? `${cw.es}${cw.tr?` [${cw.tr}]`:''} — ${cw.ru}` : `${cw.ru} (${cw.es})`) : '';
+  }
+
+  state.answered=true;
+  const footer = $('#footer');
+  if(ok){
+    state.correct++;
+    addXp(2);
+    footer.classList.add('correct');
+    $('#fb-left').innerHTML = `<div class="fb-title">✅ ${t('correct')}</div>`;
+  } else {
+    state.hearts = Math.max(0, state.hearts-1);
+    save(); renderTop();
+    footer.classList.add('wrong');
+    $('#fb-left').innerHTML = `<div class="fb-title">❌ ${t('wrong')}</div><div class="fb-text">${esc(correctText)}</div>`;
+    // mark selected wrong / correct
+    if(ex.kind!=='build'){
+      if(state.selected!==null){ const el=document.getElementById('opt-'+state.selected); if(el) el.classList.add('wrong'); }
+      if(ex.kind==='grammar'){
+        const opts=ex.optionsText||[]; const ci=opts.indexOf(ex.answerText); if(ci>=0){ const el=document.getElementById('opt-'+ci); if(el) el.classList.add('correct'); }
+      } else {
+        const opts=ex.options||[]; const ci=opts.indexOf(ex.answerId); if(ci>=0){ const el=document.getElementById('opt-'+ci); if(el) el.classList.add('correct'); }
+      }
+    }
+  }
+  // disable inputs
+  document.querySelectorAll('.opt,.chip,.chip-answer').forEach(el=>el.style.pointerEvents='none');
+  // update lesson progress bar
+  const total = state.lesson.exerciseIds.length;
+  const pct = Math.round((state.qIndex+1)/total*100);
+  const bar = document.querySelector('.prog .bar'); if(bar) bar.style.width = pct+'%';
+
+  if(!ok && state.hearts<=0){
+    $('#fb-right').innerHTML = `<button class="btn btn-blue" onclick="showHeartsModal()">${t('continue')}</button>`;
+  } else {
+    $('#fb-right').innerHTML = `<button class="btn ${ok?'btn-green':'btn-blue'}" onclick="nextQuestion()">${t('continue')}</button>`;
+  }
+}
+
+function nextQuestion(){
+  if(state.hearts<=0){ showHeartsModal(); return; }
+  state.qIndex++;
+  renderQuestion();
+}
+
+function finishLesson(){
+  const l = state.lesson;
+  const total = (l.exerciseIds||[]).length;
+  const acc = total? Math.round((state.correct/total)*100):0;
+  const passed = acc >= 60;
+  let bonus = 0;
+  if(passed && !state.done.has(l.id)){ bonus = 10; addXp(bonus); state.done.add(l.id); save(); }
+  else if(passed){ state.done.add(l.id); save(); }
+  renderTop();
+  $('#footer').classList.add('hidden'); $('#footer').className='footer hidden';
+  $('#side').classList.remove('hidden'); $('#mobile-nav').classList.remove('hidden');
+  $('#main').innerHTML = `
+    <div class="card result">
+      <div class="result-ill">${passed?'🎉':'💪'}</div>
+      <h2>${passed?t('result'):(state.lang==='ru'?'Почти! Попробуй ещё раз':'¡Casi! Inténtalo otra vez')}</h2>
+      <p class="muted" style="font-weight:700">${esc(tr(l,'titleRu','titleEs'))}</p>
+      <div class="stats">
+        <div class="stat-box yellow"><div class="head">${t('xp_earned')}</div><div class="val">⚡ ${state.correct*2 + bonus}</div></div>
+        <div class="stat-box green"><div class="head">${t('accuracy')}</div><div class="val">🎯 ${acc}%</div></div>
+        <div class="stat-box blue"><div class="head">${t('streak')}</div><div class="val">🔥 ${state.streak}</div></div>
+      </div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-green" onclick="openLesson('${l.id}')">${t('practice').toUpperCase()}</button>
+        <button class="btn btn-ghost" onclick="go('course')">${t('back_course')}</button>
+      </div>
     </div>`;
 }
 
-function answerWord(id, btn) {
-  const ex = currentExercise();
-  const ok = id === ex.answerId;
-  const w = state.content.words.find(x=>x.id===id);
-  const correct = state.content.words.find(x=>x.id===ex.answerId);
-  if (ok) { state.answersCorrect++; btn.classList.add('ok'); }
-  else { btn.classList.add('bad'); }
-  const fb = $('#q-feedback');
-  fb.innerHTML = ok
-    ? `<span style="color:var(--ok)">${ui('Верно','Correcto')}:</span> ${esc(correct.es)} — ${esc(correct.ru)} ${correct.tr?`<span class="muted">[${esc(correct.tr)}]</span>`:''}`
-    : `<span style="color:var(--bad)">${ui('Не совсем','No exactamente')}.</span> ${ui('Правильно','Correcto')}: ${esc(correct.es)} — ${esc(correct.ru)} ${correct.tr?`<span class="muted">[${esc(correct.tr)}]</span>`:''}`;
-  state.questionIndex++;
-  setTimeout(renderQuestion, ok ? 700 : 1200);
-}
-function answerText(val, btn) {
-  const ex = currentExercise();
-  const ok = (val||'').trim() === (ex.answerText||'').trim();
-  if (ok) { state.answersCorrect++; btn.classList.add('ok'); } else { btn.classList.add('bad'); }
-  const fb = $('#q-feedback');
-  fb.innerHTML = ok
-    ? `<span style="color:var(--ok)">${ui('Верно!','¡Correcto!')}</span>`
-    : `<span style="color:var(--bad)">${ui('Неверно.','Incorrecto.')}</span> ${ui('Правильный ответ','Respuesta correcta')}: <strong>${esc(ex.answerText||'')}</strong>`;
-  state.questionIndex++;
-  setTimeout(renderQuestion, ok ? 650 : 1200);
-}
-
-function pickToken(btn) {
-  if (btn.classList.contains('used')) return;
-  btn.classList.add('used');
-  const area = $('#build-answer');
-  const chip = document.createElement('button');
-  chip.className = 'token';
-  chip.textContent = btn.textContent;
-  chip.dataset.src = btn.dataset.i;
-  chip.onclick = () => { btn.classList.remove('used'); chip.remove(); };
-  area.appendChild(chip);
-}
-function resetBuild() { document.querySelectorAll('#build-tokens .token').forEach(b=>b.classList.remove('used')); const a=$('#build-answer'); if(a) a.innerHTML=''; }
-function checkBuild() {
-  const ex = currentExercise();
-  const val = Array.from(document.querySelectorAll('#build-answer .token')).map(x=>x.textContent).join(' ').trim().replace(/\s+/g,' ');
-  const ok = val === (ex.answer || '').trim();
-  const fb = $('#q-feedback');
-  if (ok) {
-    state.answersCorrect++; fb.innerHTML = `<span style="color:var(--ok)">${ui('Верно!','¡Correcto!')}</span> ${esc(ex.answer)}`;
-    state.questionIndex++; setTimeout(renderQuestion, 750);
-  } else {
-    fb.innerHTML = `<span style="color:var(--bad)">${ui('Почти.','Casi.')}</span> ${ui('Подсказка','Pista')}: <strong>${esc(ex.answer||'')}</strong>`;
-  }
-}
-
-function finishLesson() {
-  const l = state.currentLesson;
-  const total = l.exerciseIds.length;
-  const pct = Math.round(state.answersCorrect / Math.max(1,total) * 100);
-  const passed = pct >= 60;
-  if (passed) state.done.add(l.id);
-  save();
-  $('#tab-course').innerHTML = `
-    <div class="card" style="text-align:center">
-      <div class="big">${passed ? '🎉' : '💪'}</div>
-      <h2>${passed ? ui('Урок пройден!','¡Lección completada!') : ui('Почти получилось','Casi')}</h2>
-      <p class="muted">${ui('Результат','Resultado')}: ${state.answersCorrect} / ${total} (${pct}%)</p>
-      <p class="muted small">${ui('Ошибки не отнимают жизни — можно тренироваться спокойно.','Los errores no quitan vidas: practica con calma.')}</p>
-      <div class="row" style="justify-content:center;margin-top:12px">
-        <button class="btn" onclick="openLesson('${l.id}')">${ui('Повторить','Repetir')}</button>
-        <button class="btn secondary" onclick="renderCourse()">${ui('К курсу','Al curso')}</button>
-      </div>
-    </div>`;
-}
-
-function renderDictionary() {
+function renderDictionary(){
   const cats = state.content.categories || [];
-  const q = (state.dictQuery||'').toLowerCase().trim();
-  const cat = state.dictCat || '';
-  const words = state.content.words.filter(w => {
-    if (cat && w.categoryId !== cat) return false;
-    if (!q) return true;
-    const hay = `${w.es} ${w.ru} ${w.tr||''}`.toLowerCase();
-    return hay.includes(q);
-  }).slice(0, 400);
-  $('#tab-dictionary').innerHTML = `
+  const q = (state.dictQ||'').toLowerCase().trim();
+  const cat = state.dictCat||'';
+  const words = state.content.words.filter(w=>{
+    if(cat && w.categoryId!==cat) return false;
+    if(!q) return true;
+    return (`${w.es} ${w.ru} ${w.tr||''}`).toLowerCase().includes(q);
+  });
+  $('#main').innerHTML = `
     <div class="card">
-      <div class="row" style="justify-content:space-between">
-        <h2 style="margin:0">${ui('Словарь','Diccionario')}</h2>
-        <span class="muted small">${state.content.words.length} ${ui('слов','palabras')}</span>
-      </div>
-      <div class="row" style="margin-top:12px">
-        <input id="dict-q" placeholder="${ui('Поиск: слово / перевод / транскрипция','Buscar: palabra / traducción / transcripción')}" value="${esc(state.dictQuery||'')}" oninput="state.dictQuery=this.value; renderDictionary();" style="flex:1;min-width:220px">
-        <select onchange="state.dictCat=this.value; renderDictionary()">
-          <option value="">${ui('Все категории','Todas las categorías')}</option>
-          ${cats.map(c=>`<option value="${c.id}" ${cat===c.id?'selected':''}>${c.icon||''} ${esc(tr(c,'titleRu','titleEs'))}</option>`).join('')}
+      <h2 style="font-size:28px">${t('dictionary')}</h2>
+      <p class="muted" style="font-weight:700;margin-top:0">${t('reads')} — русская подсказка произношения.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+        <input class="search" style="flex:1;min-width:220px" placeholder="${esc(t('search'))}" value="${esc(state.dictQ)}" oninput="state.dictQ=this.value; renderDictionary()">
+        <select class="search" style="max-width:260px" onchange="state.dictCat=this.value; renderDictionary()">
+          <option value="">${t('all')}</option>
+          ${cats.map(c=>`<option value="${esc(c.id)}" ${cat===c.id?'selected':''}>${esc((c.icon||'')+' '+tr(c,'titleRu','titleEs'))}</option>`).join('')}
         </select>
       </div>
-      <div class="muted small" style="margin-top:8px">${ui('Транскрипция — примерное русское чтение.','La transcripción es una guía aproximada.')}</div>
-    </div>
-    <div class="card" style="margin-top:14px">
-      <div class="list">
-        ${words.map(w => `<div class="list-item">
-          <div>
-            <div><strong>${esc(w.es)}</strong> <span class="muted">— ${esc(w.ru)}</span></div>
-            <div class="muted small">[${esc(w.tr||'')}]</div>
-          </div>
-          <button class="btn ghost" >🔊</button>
-        </div>`).join('') || `<div class="muted">${ui('Ничего не найдено','Nada encontrado')}</div>`}
-      </div>
-    </div>`;
-  const inp = document.getElementById('dict-q');
-  if (inp && state.dictQuery) { inp.focus(); inp.selectionStart = inp.selectionEnd = inp.value.length; }
-}
-
-function renderProfile() {
-  const total = totalLessons();
-  $('#tab-profile').innerHTML = `
-    <div class="kpi">
-      <div class="card"><div class="muted">${ui('Пройдено уроков','Lecciones completadas')}</div><div class="big" style="font-size:34px">${state.done.size}/${total}</div></div>
-      <div class="card"><div class="muted">${ui('Прогресс','Progreso')}</div><div class="big" style="font-size:34px">${progressPct()}%</div></div>
-      <div class="card"><div class="muted">${ui('Жизни','Vidas')}</div><div class="big" style="font-size:34px">∞</div></div>
-    </div>
-    <div class="card" style="margin-top:14px">
-      <h2 style="margin-top:0">${ui('Настройки','Ajustes')}</h2>
-      <div class="row">
-        <label>${ui('Язык интерфейса','Idioma')}</label>
-        <select onchange="state.lang=this.value; save(); renderAll();">
-          <option value="ru" ${state.lang==='ru'?'selected':''}>Русский</option>
-          <option value="es" ${state.lang==='es'?'selected':''}>Español</option>
-        </select>
-      </div>
-      <div class="hr"></div>
-      <button class="btn ghost" onclick="resetProgress()">${ui('Сбросить прогресс','Reiniciar progreso')}</button>
-    </div>`;
-}
-function resetProgress() { state.done.clear(); save(); renderAll(); toast(ui('Прогресс сброшен','Progreso reiniciado')); }
-
-function renderCertificate() {
-  const ok = progressPct() >= 80;
-  $('#tab-certificate').innerHTML = `
-    <div class="card" style="text-align:center; padding:30px">
-      <div class="pill">Spanish Galaxy</div>
-      <h2 style="font-size:30px">${ui('Сертификат курса A0–A2','Certificado del curso A0–A2')}</h2>
-      <p class="muted">${ui('Выдан пользователю веб-версии за прохождение курса повседневного испанского.','Otorgado al usuario de la versión web por completar el curso de español cotidiano.')}</p>
-      <div class="big" style="font-size:52px; margin:16px 0">${progressPct()}%</div>
-      <p>${ok ? ui('✅ Условие выполнено: прогресс 80% или больше.','✅ Condición cumplida: progreso 80% o más.') : ui('Чтобы получить сертификат, пройди 80% курса.','Para obtener el certificado, completa el 80% del curso.')}</p>
-      <div class="row" style="justify-content:center">
-        <button class="btn" onclick="window.print()">${ui('Печать / PDF','Imprimir / PDF')}</button>
-        <button class="btn secondary" onclick="showTab('course')">${ui('К урокам','A las lecciones')}</button>
+      <div class="muted small" style="font-weight:800;margin:8px 0">${words.length} / ${state.content.words.length}</div>
+      <div>
+        ${words.slice(0,300).map(w=>`
+          <div class="dict-item">
+            <div>
+              <div class="dict-es">${esc(w.es)}</div>
+              <div class="dict-ru">${esc(w.ru)}</div>
+            </div>
+            <div class="dict-tr">[${esc(w.tr||'')}]</div>
+          </div>`).join('') || `<div class="note">${state.lang==='ru'?'Ничего не найдено.':'No se encontró nada.'}</div>`}
       </div>
     </div>`;
 }
 
-function renderPremium() {
-  $('#tab-premium').innerHTML = `
+function renderProfile(){
+  const total = state.content.lessons.length;
+  const done = state.done.size;
+  const pct = total?Math.round(done/total*100):0;
+  $('#main').innerHTML = `
     <div class="card">
-      <h2 style="margin-top:0">Premium</h2>
-      <p class="muted">${ui('В веб-версии Premium — демонстрация (без реальной оплаты). В приложении iOS подключается StoreKit.','En la web Premium es una demo (sin pago real). En iOS se conecta con StoreKit.')}</p>
-      <div class="grid" style="margin-top:12px">
-        <div class="card"><h3>${ui('Месяц','Mes')}</h3><div class="big" style="font-size:28px">299 ₽</div><div class="muted small">spanishgalaxy.premium.month</div></div>
-        <div class="card"><h3>${ui('Год','Año')}</h3><div class="big" style="font-size:28px">1 990 ₽</div><div class="muted small">spanishgalaxy.premium.year</div></div>
-        <div class="card"><h3>${ui('Навсегда','Para siempre')}</h3><div class="big" style="font-size:28px">3 990 ₽</div><div class="muted small">spanishgalaxy.premium.lifetime</div></div>
+      <h2 style="font-size:30px">${t('profile')}</h2>
+      <div class="profile-grid">
+        <div class="pstat"><div class="ico">🔥</div><div><div class="n">${state.streak}</div><div class="l">${t('streak_days')}</div></div></div>
+        <div class="pstat"><div class="ico">⚡</div><div><div class="n">${state.xp}</div><div class="l">${t('total_xp')}</div></div></div>
+        <div class="pstat"><div class="ico">🏆</div><div><div class="n">${done}/${total}</div><div class="l">${t('lessons_done')}</div></div></div>
+        <div class="pstat"><div class="ico">🎯</div><div><div class="n">${pct}%</div><div class="l">${t('accuracy')}</div></div></div>
       </div>
-      <div class="hr"></div>
-      <div class="row">
-        <button class="btn" onclick="state.premium=true; save(); toast(ui('Premium активирован (демо)','Premium activado (demo)')); renderPremium();">${ui('Активировать демо-Premium','Activar Premium demo')}</button>
-        <span class="pill">${state.premium ? ui('Premium активен (демо)','Premium activo (demo)') : ui('Бесплатный план','Plan gratis')}</span>
+      <div style="margin-top:18px">
+        <div style="display:flex;justify-content:space-between;font-weight:800;margin-bottom:8px"><span>${state.lang==='ru'?'Прогресс курса':'Progreso del curso'}</span><span>${pct}%</span></div>
+        <div class="prog" style="height:18px"><div class="bar" style="width:${pct}%"></div></div>
       </div>
-      <div class="note small" style="margin-top:12px">${ui('Что даёт Premium: полный доступ к курсу, грамматике, сертификату и безлимитный режим тренировки. (В этой сборке и так всё открыто и жизни бесконечные.)','Qué incluye: acceso completo al curso, gramática, certificado y práctica ilimitada. (En esta build ya está todo abierto y las vidas son infinitas).')}</div>
+      <div style="margin-top:18px" class="note">${state.lang==='ru'
+        ? 'Повседневный испанский A0–A2: слова, фразы, грамматика и транскрипция. Ошибка стоит 1 сердце (можно восстановить).'
+        : 'Español cotidiano A0–A2: palabras, frases, gramática y transcripción. Cada error cuesta 1 vida (se puede recuperar).'}</div>
+      <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-ghost" onclick="refillHearts()">${t('refill')}</button>
+      </div>
     </div>`;
 }
 
-init().catch(err => {
-  document.querySelector('#tab-course').innerHTML = `<div class="card"><h2>Ошибка загрузки</h2><p class="muted">${esc(err.message)}</p><p class="muted small">Проверь, что <code>content.json</code> лежит рядом с <code>index.html</code>.</p></div>`;
-});
+async function init(){
+  try{
+    const resp = await fetch('content.json');
+    state.content = await resp.json();
+    ensureDay();
+    // reset hearts daily-ish softly: if 0 keep 0, but give at least 1 on new day
+    if(state.dailyXp===0 && state.hearts===0) { state.hearts=5; save(); }
+    renderTop();
+    go('course');
+  } catch(err){
+    $('#main').innerHTML = `<div class="card"><h2>Ошибка загрузки</h2><p class="muted">${esc(err.message)}</p></div>`;
+  }
+}
+init();
 </script>
 </body>
 </html>
