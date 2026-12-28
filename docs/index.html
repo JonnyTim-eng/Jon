@@ -71,6 +71,10 @@
     .opt.wrong{border-color:#ff9a9a;background:var(--red-l);color:#d63b3b}
     .opt .sub{display:block;font-size:13px;color:var(--muted);font-weight:700;margin-top:4px}
     .opt.selected .sub,.opt.correct .sub,.opt.wrong .sub{color:inherit;opacity:.8}
+    .hint-toggle{display:inline-flex;align-items:center;gap:6px;background:var(--yellow-l);color:#a67c00;border:2px solid #ffe08a;border-radius:12px;padding:8px 12px;font-weight:900;font-size:13px;cursor:pointer;margin:4px 0 12px}
+    .hint-box{background:var(--yellow-l);border:2px solid #ffe08a;border-radius:14px;padding:12px 14px;margin:4px 0 14px;font-weight:800;color:#7a5a00}
+    .hint-more{background:none;border:0;color:#a67c00;font-weight:900;font-size:13px;text-decoration:underline;cursor:pointer;padding:8px 0 0}
+    .hint-full{margin-top:6px;font-size:15px;color:var(--text);font-weight:800}
     .build-area{min-height:64px;border-bottom:2px solid var(--line);padding:10px 4px;display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px;align-items:flex-start}
     .chip{background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;padding:10px 14px;font-weight:800;font-size:17px;cursor:pointer;color:var(--text)}
     .chip.used{color:transparent;background:#e5e5e5;border-color:#e5e5e5;cursor:default;user-select:none;box-shadow:none}
@@ -186,7 +190,7 @@ const I18N = {
        profile:"Профиль",total_xp:"Всего XP",lessons_done:"Уроков пройдено",streak_days:"Дней подряд",
        dictionary:"Словарь",search:"Найти слово...",all:"Все категории",daily_done:"Цель выполнена!",daily_go:"Начни урок!",
        locked:"Сначала пройди предыдущий урок.",no_hearts:"Закончились жизни",no_hearts_msg:"Ошибка стоит 1 сердце. Восстанови жизни и продолжай.",
-       refill:"ВОССТАНОВИТЬ",back_course:"К КУРСУ",unit:"Раздел",practice:"Повторить",select:"Выбери ответ",hearts_full:"Жизни уже полные!"},
+       refill:"ВОССТАНОВИТЬ",back_course:"К КУРСУ",unit:"Раздел",practice:"Повторить",select:"Выбери ответ",hearts_full:"Жизни уже полные!",hint:"Подсказка",hint_more:"Показать ответ",intro_hint:"В упражнении нажми «Подсказка»: покажет чтение и начало ответа. Сердца за это не тратятся."},
   es: {nav_course:"Aprender",nav_dict:"Diccionario",nav_profile:"Perfil",daily_goal:"Meta diaria",course_box:"Curso",course_sub:"para rusohablantes · A0–A2",
        start:"EMPEZAR",continue:"CONTINUAR",check:"COMPROBAR",got_it:"ENTENDIDO",
        correct:"¡Excelente!",wrong:"Respuesta correcta:",lesson:"Lección",words:"Palabras de la lección",
@@ -195,7 +199,7 @@ const I18N = {
        profile:"Perfil",total_xp:"XP total",lessons_done:"Lecciones completadas",streak_days:"Días seguidos",
        dictionary:"Diccionario",search:"Buscar palabra...",all:"Todas las categorías",daily_done:"¡Meta cumplida!",daily_go:"¡Empieza una lección!",
        locked:"Completa la lección anterior primero.",no_hearts:"Sin vidas",no_hearts_msg:"Cada error cuesta 1 vida. Recupera vidas y sigue.",
-       refill:"RECUPERAR",back_course:"AL CURSO",unit:"Unidad",practice:"Repetir",select:"Elige una respuesta",hearts_full:"¡Las vidas ya están completas!"}
+       refill:"RECUPERAR",back_course:"AL CURSO",unit:"Unidad",practice:"Repetir",select:"Elige una respuesta",hearts_full:"¡Las vidas ya están completas!",hint:"Pista",hint_more:"Ver respuesta",intro_hint:"En el ejercicio pulsa «Pista»: muestra la lectura y el inicio de la respuesta. No cuesta vidas."}
 };
 const state = {
   content:null, lang: localStorage.getItem('sg_lang') || 'ru',
@@ -206,7 +210,7 @@ const state = {
   dailyXp: parseInt(localStorage.getItem('sg_dailyXp')||'0',10),
   dailyGoal: 20,
   hearts: parseInt(localStorage.getItem('sg_hearts')||'5',10),
-  view:'course', lesson:null, qIndex:0, correct:0, answered:false, selected:null, built:[],
+  view:'course', lesson:null, qIndex:0, correct:0, answered:false, selected:null, built:[], hintStage:0,
   dictQ:'', dictCat:''
 };
 const t = (k)=> (I18N[state.lang]&&I18N[state.lang][k]) || I18N.ru[k] || k;
@@ -296,6 +300,7 @@ function renderLessonIntro(){
       <div style="margin:8px 0 14px"><strong>${esc(l.formula||'')}</strong></div>
       <div class="muted small" style="font-weight:800;margin-bottom:8px">${t('words')}</div>
       <div>${wordsHtml}</div>
+      <div class="hint-box" style="margin-top:12px">💡 ${t('intro_hint')}</div>
       <button class="btn btn-green btn-full" style="margin-top:20px" onclick="startLesson()">${state.done.has(l.id)?t('practice').toUpperCase():t('start')}</button>
     </div>`;
 }
@@ -361,6 +366,8 @@ function renderQuestion(){
         <div class="q-sub">${esc(title)}</div>
         <div class="q-title">${esc(ex.kind==='build' || ex.kind==='grammar' ? title : (ex.kind==='reverse'?t('pick_es'):t('pick_translation')))}</div>
         <div class="muted small" style="margin-bottom:8px;font-weight:700">${esc(sub)}</div>
+        <button class="hint-toggle" id="hint-toggle" onclick="showHint()">💡 ${t('hint')}</button>
+        <div id="hint-box"></div>
         ${body}
       </div>
       <div class="spacer"></div>
@@ -371,7 +378,30 @@ function renderQuestion(){
   footer.classList.remove('hidden','correct','wrong');
   $('#fb-left').innerHTML = `<div class="muted" style="font-weight:800">${t('select')}</div>`;
   $('#fb-right').innerHTML = `<button class="btn btn-outline" id="check-btn" onclick="checkAnswer()" disabled>${t('check')}</button>`;
-  state.answered=false; state.selected=null; state.built=[];
+  state.answered=false; state.selected=null; state.built=[]; state.hintStage=0;
+}
+
+function showHint(){
+  if(state.answered || state.hintStage>=1) return;
+  state.hintStage=1;
+  const ex=currentQ(); if(!ex) return;
+  const tip=tr(ex,'hintRu','hintEs') || '';
+  const box=document.getElementById('hint-box'); if(!box) return;
+  box.innerHTML=`<div class="hint-box"><div>💡 ${esc(tip)}</div><button class="hint-more" id="hint-more" onclick="showFullHint()">${t('hint_more')}</button><div id="hint-full"></div></div>`;
+  const btn=document.getElementById('hint-toggle'); if(btn) btn.classList.add('hidden');
+}
+function showFullHint(){
+  if(state.answered || state.hintStage>=2) return;
+  state.hintStage=2;
+  const ex=currentQ(); if(!ex) return;
+  const word=(ex.wordId||ex.answerId)?wordById(ex.wordId||ex.answerId):null;
+  let full='';
+  if(ex.kind==='build') full=ex.answer||'';
+  else if(ex.kind==='grammar') full=ex.answerText||'';
+  else if(word) full=`${word.es}${word.tr?` [${word.tr}]`:''} — ${word.ru}`;
+  else full=ex.answerText||ex.answer||'';
+  const el=document.getElementById('hint-full'); if(el) el.innerHTML=`<div class="hint-full">${esc(full)}</div>`;
+  const more=document.getElementById('hint-more'); if(more) more.classList.add('hidden');
 }
 
 function confirmQuit(){ go('course'); }
