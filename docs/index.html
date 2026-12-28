@@ -344,7 +344,7 @@ function renderQuestion(){
     body = `
       <div class="prompt-bubble">${esc(promptWord)} ${promptTr?`<span style="opacity:.8;font-size:14px">${esc(promptTr)}</span>`:''}</div>
       <div class="options">
-        ${opts.map((oid,i)=>{ const w=wordById(oid); if(!w) return ''; const label = ex.kind==='reverse' ? w.es : w.ru; const subl = ex.kind==='reverse' ? `[${esc(w.tr||'')}] — ${esc(w.ru)}` : `${esc(w.es)}${w.tr?` · [${esc(w.tr)}]`:''}`; return `<button class="opt" id="opt-${i}" onclick="selectOpt(${i})"><div>${esc(label)}</div><span class="sub">${subl}</span></button>`; }).join('')}
+        ${opts.map((oid,i)=>{ const w=wordById(oid); if(!w) return ''; const label = ex.kind==='reverse' ? w.es : w.ru; return `<button class="opt" id="opt-${i}" onclick="selectOpt(${i})"><div>${esc(label)}</div></button>`; }).join('')}
       </div>`;
   }
 
